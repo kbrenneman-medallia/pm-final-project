@@ -106,7 +106,7 @@
 <header>
   <div>
     <h1>StreamLine Spotlight · Now / Next / Later</h1>
-    <p class="sub">The persona is a discerning viewer who quit when the catalog "became a warehouse" (UXR-04). This roadmap replaces the endless scroll with curated picks someone can trust.</p>
+    <p class="sub">The persona is a discerning viewer who quit when the catalog "became a warehouse" (UXR-04). This roadmap replaces the endless scroll with hand-picked titles and a reason to trust them.</p>
     <ul class="anchors">
       <li><b>Primary metric:</b> median browse time before first play (target −25%)</li>
       <li><b>Guardrail:</b> Power User churn flat, LTV ≥ $14.20</li>
@@ -151,55 +151,50 @@
 <script>
 const METRIC = "Median browse time before first play";
 const items = [
-  { id: "A1a", feature: "Spotlight v1: “Two picks tonight” editorial home row", value: 5, effort: 3, quadrant: "Major Project", bucket: "70", lane: "Now",
-    rationale: "Replaces the “warehouse” scroll with the two hand-picked films that won UXR-04's trust. Targets Wanderers + Casual Browsers (78% of base); Power User home is unchanged.",
-    metric: METRIC + ": viewers choose from two picks instead of scrolling. Guardrail: Power Users excluded from the test.",
-    ships: "Editor-curated row of two titles with a “why this, why you” note, behind a flag with a holdout control, for Wanderers and Casual Browsers.",
+  { id: "A1a", feature: "Spotlight Curated Rail v1", value: 5, effort: 3, quadrant: "Major Project", bucket: "70", lane: "Now",
+    rationale: "Replaces the “warehouse” scroll with a short, hand-picked list, the kind of curation that won UXR-04's trust. Targets Wanderers + Casual Browsers (78% of base); Power Users keep their current home.",
+    metric: METRIC + ": viewers choose from a few trusted picks instead of scrolling. Guardrail: Power Users excluded from the test.",
+    ships: "A hand-picked editorial rail at the top of home (3–5 titles, refreshed weekly) for Wanderers and Casual Browsers, behind a flag with a holdout control.",
     done: "Live to the test cohort by the end of Sprint 4; the Sprint 6 readout shows browse time vs. control and checks the guardrail; GA in the quarterly release if positive." },
-  { id: "A2", feature: "Fix “Because you watched” franchise repetition (BUG-1091)", value: 4, effort: 2, quadrant: "Quick Win", bucket: "70", lane: "Now",
-    rationale: "Stops one viewing from becoming a fixed preference (UXR-02, BUG-1091), so the first row is worth choosing from.",
-    metric: METRIC + ": more varied first-row picks mean fewer scrolls. Quality check: browse-to-play conversion must not drop.",
-    ships: "A franchise cap (at most one title from the same franchise per row) plus a variety rule, closing BUG-1091.",
-    done: "Live to all users by the end of Sprint 2; the share of same-franchise titles is down and conversion holds." },
-  { id: "A1", feature: "Spotlight full rollout: personalized, all segments and devices", value: 5, effort: 5, quadrant: "Major Project", bucket: "70", lane: "Next",
-    rationale: "Scales A1a only after it proves browse time drops; Power Users are added last to protect the guardrail.",
+  { id: "A2", feature: "“Why You'll Love This” label", value: 4, effort: 2, quadrant: "Quick Win", bucket: "70", lane: "Now",
+    rationale: "A one-line reason a title fits cuts decision paralysis (UXR-01, UXR-12) and rebuilds trust in an engine that feels built to keep people scrolling (UXR-10).",
+    metric: METRIC + ": a clear reason speeds up the decision. Quality check: 30-min completion must not drop.",
+    ships: "A one-line AI reason on hover (web) and on focus (TV/mobile) for Spotlight rail and recommendation titles, with editor-reviewed reason templates.",
+    done: "Live to all users by the end of Sprint 2; browse-to-play conversion rises on labeled titles and completion holds." },
+  { id: "A1", feature: "Spotlight Curated Rail, full rollout", value: 5, effort: 4, quadrant: "Major Project", bucket: "70", lane: "Next",
+    rationale: "Scales the rail only after A1a shows browse time falling; Power Users join last, behind the guardrail.",
     metric: METRIC + " across all segments; Mo. 0→1 retention toward the 74–79% seen in Spotlight cohorts.",
-    scope: "Personalized picks by taste cluster, weekly refresh, all devices; Power Users added last." },
-  { id: "A4", feature: "Mood & occasion browse rows", value: 4, effort: 3, quadrant: "Major Project", bucket: "70", lane: "Next",
-    rationale: "Gives Casual Browsers a way in without a title in mind (“quiet Sunday”, UXR-09, UXR-12).",
-    metric: METRIC + ": intent-based rows shorten the search for viewers with no title in mind.",
-    scope: "5–8 editor-defined mood rows on home, tagged from existing metadata." },
-  { id: "A3", feature: "“More like this / not this franchise” feedback", value: 4, effort: 2, quadrant: "Quick Win", bucket: "70", lane: "Next",
-    rationale: "Lets viewers correct the engine themselves (future-state Stage 2), which feeds A1 personalization.",
-    metric: METRIC + ": better-tuned picks over time; also improves pick acceptance.",
-    scope: "Two-button control on Spotlight and recommendation cards that feeds the ranking (scoping started)." },
-  { id: "A10", feature: "AI “evening concierge”", value: 4, effort: 5, quadrant: "Major Project", bucket: "10", lane: "Later",
-    rationale: "An unproven bet on conversational choosing; it depends on A5 search and A1 taste data.",
-    metric: METRIC + ": could get close to zero if viewers trust the picks.",
-    outcome: "Viewers describe their mood in plain language and get two reasoned picks.",
-    source: "Future-state journey (“guide, not just a player”); UXR-02's wish for a human-style curator." },
-  { id: "A8", feature: "“Two picks this week” email / push digest", value: 4, effort: 2, quadrant: "Quick Win", bucket: "20", lane: "Later",
-    rationale: "Competes on the same channel that pulled UXR-04 away, but only once in-app picks are proven worth sending.",
-    metric: METRIC + ": viewers arrive with a pick already chosen. Also supports Mo. 1 retention.",
-    outcome: "StreamLine, not a competitor, delivers the weekly pick.",
-    source: "UXR-04 lapsed subscriber, who left for a competitor's weekly email." },
-  { id: "A5", feature: "Descriptive / natural-language search (BUG-1080)", value: 4, effort: 5, quadrant: "Major Project", bucket: "70", lane: "Later",
-    rationale: "Fixes the fallback when picks miss, but it is a large search rebuild; A1–A4 reduce browsing first.",
-    metric: METRIC + ": fewer failed searches when picks miss.",
-    outcome: "A search for a mood or description returns relevant titles.",
-    source: "BUG-1080; UXR-07 (“slow quiet French drama” returns an action film)." },
-  { id: "A6", feature: "My List cross-device sync (BUG-1058)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70", lane: "Later",
-    rationale: "A platform-team fix that protects completion more than browse time.",
-    metric: "Indirect: a chosen pick isn't lost, so viewers don't search again. Supports 30-min completion.",
-    outcome: "A title saved on the phone is waiting on the TV.",
-    source: "BUG-1058 (340+ support tickets this quarter); UXR-06, UXR-11." },
-  { id: "A7", feature: "Autoplay trailer off switch & volume respect", value: 3, effort: 1, quadrant: "Fill-In", bucket: "70", lane: "Later",
-    rationale: "Reduces sensory overload on home but doesn't shorten the search; a distraction this quarter.",
-    metric: "Weak link to browse time; mainly comfort on home.",
-    outcome: "Home no longer blasts trailers at full volume.",
-    source: "UXR-05." },
-  { id: "A9", feature: "Friend-to-friend pick sharing", value: 3, effort: 4, quadrant: "Time Sinker", bucket: "10", lane: "Cut",
-    reason: "Time Sinker: needs a social graph StreamLine doesn't have (Effort 4), and the evidence is a single session (UXR-10). Spotlight's editorial picks test the same need, a trusted human source, much more cheaply. Revisit only if A1 shows trust in human picks." }
+    scope: "All segments and devices with a weekly editorial refresh; Power Users added last." },
+  { id: "A6", feature: "Spotlight Digest Email", value: 4, effort: 2, quadrant: "Quick Win", bucket: "20", lane: "Next",
+    rationale: "Meets viewers on the channel where a competitor's “two hand-picked films a week” pulled UXR-04 away. It sends A1's picks, so it follows A1a.",
+    metric: METRIC + ": viewers open the app with a pick already chosen. Also supports Mo. 1 retention.",
+    scope: "Weekly email with 3 personalized picks from the rail, deep-linking straight to play (scoping started)." },
+  { id: "A5", feature: "Personalized Spotlight Queue", value: 4, effort: 5, quadrant: "Major Project", bucket: "10", lane: "Later",
+    rationale: "An unproven AI bet: the current engine doesn't learn (BUG-1091), so prove human curation (A1) before automating it per taste profile.",
+    metric: METRIC + ": a personal list could make the first screen the answer.",
+    outcome: "Each viewer gets a “Your Spotlight” list tuned to their taste profile.",
+    source: "M3 Cohort data." },
+  { id: "A4", feature: "Mood-Based Entry Point", value: 4, effort: 3, quadrant: "Major Project", bucket: "70", lane: "Later",
+    rationale: "Strong fit for Casual Browsers, but it filters the Spotlight rail, so it needs A1's full rail first; the team can't run two major projects at once.",
+    metric: METRIC + ": viewers start from their intent instead of scrolling.",
+    outcome: "Viewers pick a mood at login and see a rail that fits it.",
+    source: "M2 UXR (UXR-09, “quiet Sunday”)." },
+  { id: "A3", feature: "Hidden Gem Badge", value: 3, effort: 1, quadrant: "Fill-In", bucket: "70", lane: "Later",
+    rationale: "Answers “no hidden gems” (UXR-02) cheaply, but a badge adds signal without shortening the search; a distraction this quarter.",
+    metric: "Weak link to browse time; may lift discovery of little-watched titles.",
+    outcome: "High-quality, little-watched titles get noticed.",
+    source: "M3 Data." },
+  { id: "A9", feature: "Advanced Filter Engine", value: 3, effort: 2, quadrant: "Fill-In", bucket: "70", lane: "Later",
+    rationale: "More knobs mostly help Power Users who already know what they want; for Wanderers, more choice is the problem (UXR-12).",
+    metric: "Neutral to negative for browse time in the target segments; may help the Power User guardrail.",
+    outcome: "Viewers who know what they want narrow by decade, language, or runtime.",
+    source: "Engineering." },
+  { id: "A7", feature: "Curator Profiles", value: 3, effort: 3, quadrant: "Time Sinker", bucket: "10", lane: "Cut",
+    reason: "Time Sinker (Value 3, Effort 3): adds another place to browse before A1 proves viewers trust editorial picks. Revisit if A1a's rail beats control." },
+  { id: "A8", feature: "Watch Party (Spotlight)", value: 2, effort: 5, quadrant: "Time Sinker", bucket: "20", lane: "Cut",
+    reason: "Time Sinker (Value 2, Effort 5): a sales request with no link to browse time or to the solo, deliberate-evening persona; real-time sync and chat would use most of a cycle." },
+  { id: "A10", feature: "Offline Download", value: 2, effort: 4, quadrant: "Time Sinker", bucket: "20", lane: "Cut",
+    reason: "Time Sinker (Value 2, Effort 4): a sales request that doesn't help anyone choose; DRM and licensing cost with no metric gain." }
 ];
 
 const BUCKET_LABEL = { "70": "70 Core", "20": "20 Adjacent", "10": "10 Explore" };
@@ -241,7 +236,7 @@ const now = items.filter(i => i.lane === "Now");
 const pct = b => Math.round(100 * now.filter(i => i.bucket === b).length / now.length);
 document.getElementById("mix").innerHTML =
   `<strong>Now lane mix (70 / 20 / 10): ${pct("70")} / ${pct("20")} / ${pct("10")}</strong>` +
-  `<p>Both Now slots (${now.map(i => i.id).join(", ")}) are 70 Core, aimed at the primary metric. No explore bet scored high enough on value at low enough effort to take the second slot. The 20 Adjacent (A8) and 10 Explore (A10) bets are in Later.</p>`;
+  `<p>Both Now slots (${now.map(i => i.id).join(", ")}) are 70 Core, aimed at the primary metric. The only high-value explore bet (A5) is Effort 5, too big for the second slot. The 20 Adjacent digest (A6) is in Next; explore bet A5 is in Later.</p>`;
 
 document.querySelectorAll(".card-btn").forEach(btnEl => {
   btnEl.addEventListener("click", () => {
