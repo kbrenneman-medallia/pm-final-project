@@ -156,19 +156,19 @@ const items = [
     metric: METRIC + ": viewers choose from a few trusted picks instead of scrolling. Guardrail: Power Users excluded from the test.",
     ships: "A hand-picked editorial rail at the top of home (3–5 titles, refreshed weekly) for Wanderers and Casual Browsers, behind a flag with a holdout control.",
     done: "Live to the test cohort by the end of Sprint 4; the Sprint 6 readout shows browse time vs. control and checks the guardrail; GA in the quarterly release if positive." },
-  { id: "A2", feature: "“Why You'll Love This” label", value: 4, effort: 2, quadrant: "Quick Win", bucket: "70", lane: "Now",
-    rationale: "A one-line reason a title fits cuts decision paralysis (UXR-01, UXR-12) and rebuilds trust in an engine that feels built to keep people scrolling (UXR-10).",
-    metric: METRIC + ": a clear reason speeds up the decision. Quality check: 30-min completion must not drop.",
-    ships: "A one-line AI reason on hover (web) and on focus (TV/mobile) for Spotlight rail and recommendation titles, with editor-reviewed reason templates.",
-    done: "Live to all users by the end of Sprint 2; browse-to-play conversion rises on labeled titles and completion holds." },
+  { id: "A6", feature: "Spotlight Digest Email", value: 4, effort: 2, quadrant: "Quick Win", bucket: "20", lane: "Now",
+    rationale: "Copies the exact workaround that pulled UXR-04 away (a competitor's \u201ctwo hand-picked films a week\u201d). Low effort because it reuses A1a's editorial picks.",
+    metric: METRIC + ": viewers open the app with a pick already chosen. Also an early Mo. 1 retention signal. Guardrail: Power Users excluded.",
+    ships: "A weekly email with 3 picks from the A1a rail, each with a one-line editor note and a deep link straight to play, for the Wanderer and Casual Browser test cohort, with its own email holdout group.",
+    done: "First send by the end of Sprint 4, alongside the rail launch; the Sprint 6 readout shows browse time for email-started sessions vs. holdout, plus open-to-play rate." },
   { id: "A1", feature: "Spotlight Curated Rail, full rollout", value: 5, effort: 4, quadrant: "Major Project", bucket: "70", lane: "Next",
     rationale: "Scales the rail only after A1a shows browse time falling; Power Users join last, behind the guardrail.",
-    metric: METRIC + " across all segments; Mo. 0→1 retention toward the 74–79% seen in Spotlight cohorts.",
+    metric: METRIC + " across all segments; Mo. 0\u21921 retention toward the 74\u201379% seen in Spotlight cohorts.",
     scope: "All segments and devices with a weekly editorial refresh; Power Users added last." },
-  { id: "A6", feature: "Spotlight Digest Email", value: 4, effort: 2, quadrant: "Quick Win", bucket: "20", lane: "Next",
-    rationale: "Meets viewers on the channel where a competitor's “two hand-picked films a week” pulled UXR-04 away. It sends A1's picks, so it follows A1a.",
-    metric: METRIC + ": viewers open the app with a pick already chosen. Also supports Mo. 1 retention.",
-    scope: "Weekly email with 3 personalized picks from the rail, deep-linking straight to play (scoping started)." },
+  { id: "A2", feature: "\u201cWhy You'll Love This\u201d label", value: 4, effort: 2, quadrant: "Quick Win", bucket: "70", lane: "Next",
+    rationale: "A one-line reason cuts decision paralysis (UXR-01, UXR-12), but a generic AI reason risks the very trust this persona lost (UXR-10), and TVs have no hover.",
+    metric: METRIC + ": a clear reason speeds up the decision. Quality check: 30-min completion must not drop.",
+    scope: "Start with editor-written reasons on rail titles (focus on TV, hover on web) in their own test group; AI-written reasons only after a quality check (scoping started)." },
   { id: "A5", feature: "Personalized Spotlight Queue", value: 4, effort: 5, quadrant: "Major Project", bucket: "10", lane: "Later",
     rationale: "An unproven AI bet: the current engine doesn't learn (BUG-1091), so prove human curation (A1) before automating it per taste profile.",
     metric: METRIC + ": a personal list could make the first screen the answer.",
@@ -236,7 +236,7 @@ const now = items.filter(i => i.lane === "Now");
 const pct = b => Math.round(100 * now.filter(i => i.bucket === b).length / now.length);
 document.getElementById("mix").innerHTML =
   `<strong>Now lane mix (70 / 20 / 10): ${pct("70")} / ${pct("20")} / ${pct("10")}</strong>` +
-  `<p>Both Now slots (${now.map(i => i.id).join(", ")}) are 70 Core, aimed at the primary metric. The only high-value explore bet (A5) is Effort 5, too big for the second slot. The 20 Adjacent digest (A6) is in Next; explore bet A5 is in Later.</p>`;
+  `<p>${now.map(i => i.id).join(" + ")}: the core slot is the rail itself; the second slot takes the rail's picks to the inbox, the channel where a competitor won this persona. The only high-value explore bet (A5) is Effort 5, too big for the second slot.</p>`;
 
 document.querySelectorAll(".card-btn").forEach(btnEl => {
   btnEl.addEventListener("click", () => {
