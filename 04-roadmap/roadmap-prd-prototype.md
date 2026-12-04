@@ -69,7 +69,102 @@ _____
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
+**Spotlight Curated Rail v1 (A1a)** · Author: Me · Status: Draft · Target: High-Fidelity Prototype
+
+### 1. The big picture
+
+**Vision:** Open StreamLine and see a few titles a person chose for tonight, so choosing takes seconds instead of a 20-minute scroll.
+
+**Press release**
+
+> *StreamLine brings back the curator.* Starting this quarter, Wanderers and Casual Browsers who open StreamLine see Spotlight first: three to five films and series hand-picked by StreamLine's editors, with at most one from any franchise and nothing the viewer has already finished. Viewers told us the catalog "became a warehouse" (UXR-04), that one action film turns into three sequels (UXR-02, BUG-1091), and that they scroll for twenty minutes and close the app with nothing watched (UXR-01). Spotlight replaces that scroll with a short list a person stands behind.
+>
+> Spotlight stays fresh without growing. When a viewer finishes a pick, the editors' next pick takes its place, and a new set arrives every week. There is no "see more" and no endless row, just a few good choices and a reason to trust them. For the discerning viewer who left for a competitor's "two hand-picked films a week," Spotlight brings that ritual back inside StreamLine.
+
+**Personas served**
+- **The Discerning Viewer** (M2 primary: UXR-04, UXR-02, UXR-10). Watching is a deliberate evening activity; they have lost trust in the algorithm and want a credible human pick. In v1 this means Discerning Viewers within the Wanderer and Casual segments, because Power Users are left out of the test to protect the guardrail.
+- **The Overwhelmed Browser**: Wanderers and Casual Browsers, 78% of the base (M2 secondary: UXR-01, UXR-12, UXR-09). They open the app with no title in mind and give up after scrolling.
+
+**Success metrics**
+- **Primary:** median browse time before first play (session open → play) falls **25%** vs. the holdout control, for the Wanderer and Casual Browser test cohort.
+- **Guardrail:** Power User churn stays **flat** and their LTV stays **≥ $14.20** (Power Users never see the rail in v1).
+
+### 2. The details
+
+**User stories**
+
+1. *As an* Overwhelmed Browser who opens StreamLine with no title in mind, *I want* a few picks waiting at the top of home *so that* I can start something without scrolling.
+   - **Acceptance:** On home load the rail and all its cards are visible without scrolling. It shows 3–5 titles. Selecting a card and pressing Play logs a first-play event with time since session open.
+2. *As a* Discerning Viewer who stopped trusting the algorithm, *I want* to see that a person chose these picks and that they aren't sequels of each other *so that* I can trust them the way I trusted the competitor's weekly email.
+   - **Acceptance:** The rail header always reads "Hand-picked by StreamLine editors." Every title has an editor ID. No two titles in the rail share a franchise, including after a replacement.
+3. *As a* viewer who finished one of this week's picks, *I want* the rail to replace it with a fresh editor pick *so that* Spotlight never fills up with things I've already seen.
+   - **Acceptance:** A finished title is gone on the next home load. The next unwatched, franchise-compatible title from the editors' set fills its slot, and a notice names the new pick. A title the viewer started but didn't finish stays, marked "Continue."
+
+**Screens to build**
+
+| # | Screen | UI elements |
+|---|---|---|
+| 1 | **Entry point: Home with the Spotlight rail** | App bar (StreamLine wordmark, theme toggle) · Spotlight header "Spotlight · Hand-picked by StreamLine editors" + "This week's picks" · 3–5 pick cards (poster tile, title, year · genre; "Continue" tag if started) · "New pick added" notice when a slot is replaced · "You've seen this week's picks" end card when fewer than 3 unwatched remain · regular home rows below the fold, unchanged |
+| 2 | **Feature core: Pick detail** | Back to home · poster tile · title, year, runtime, genre · "Hand-picked by StreamLine editors" badge · one-line editor note (Should Have) · primary **Play** button |
+| 3 | **Success / confirmation: Now playing** | "Now playing" title · playback placeholder with progress bar · "Found in M:SS from opening the app" (the primary metric, made visible) · **Mark as finished** (demo stand-in for completion) · **Back to home** |
+
+**Functional requirements** (from the Must Haves)
+
+1. **FR1 · Placement.** The Spotlight rail is the first module on home. Its header and every card are fully visible without scrolling at a 1280×720 TV viewport and a 390×844 mobile viewport.
+2. **FR2 · Hard cap.** The rail shows at least 3 and at most 5 titles whenever the editors' set has 3 or more eligible titles. There is no "see more," expand, or horizontal infinite scroll.
+3. **FR3 · Editor-only, labeled.** 100% of rail titles come from the published editor set and carry an editor ID; 0% come from the recommendation engine. The "Hand-picked by StreamLine editors" label renders every time the rail does.
+4. **FR4 · Franchise rule.** At any moment the rail holds at most 1 title per franchise ID, including after a replacement.
+5. **FR5 · Hide finished.** Any title the viewer has finished (≥ 90% watched, from server-side watch history, not device-local) is never rendered in the rail.
+6. **FR6 · Replace on finish.** When a rail title is finished, the next home load fills its slot with the next eligible title in the editors' set order (unfinished, not already shown, franchise-compatible).
+7. **FR7 · Scheduled refresh.** Editors publish a new set on a regular schedule (default weekly, 8–10 titles). On publish, the rail rebuilds from the new set, still applying FR4 and FR5.
+8. **FR8 · Launch gate.** The rail renders only for Wanderer and Casual Browser accounts in the treatment flag; Power Users and the holdout never see it. Session-open and first-play timestamps are logged for both arms.
+
+**Smart behaviors**
+
+| Situation (If…) | Outcome (Then…) |
+|---|---|
+| A viewer finishes a rail pick | On the next home load it is removed, the next eligible editor pick fills the slot, and a notice says "New pick from the editors: [title]" |
+| The next pick in the set shares a franchise with a title already in the rail | Skip it and take the next eligible title; the skipped title stays in the set for later |
+| A viewer starts a pick but doesn't finish it | It stays in its slot with a "Continue" tag and is not replaced |
+| Fewer than 3 eligible titles remain in the set | Show the remaining 1–2 plus an end card: "You've seen this week's picks. New ones arrive Monday." Never backfill from the algorithm. |
+| The editors publish a new weekly set | The rail rebuilds from the new set (unfinished titles only, franchise rule applied) on the next home load |
+| A title in the set loses its license mid-week | Remove it at render and fill the slot as if it were finished |
+| The account is a Power User or in the holdout | No rail; home is unchanged |
+| The viewer presses Play on a rail pick | Log first play with time since session open, the primary metric |
+
+**Technical constraints (what not to build)**
+- **No external APIs.** The editors' sets, catalog data, and watch history are local mock data in the prototype file.
+- **No login.** The viewer's segment (Wanderer, Casual Browser, Power User) is switched with an on-screen demo control.
+- **In-memory state only** (`useState` if built in React; one plain state object in the single-file HTML). No localStorage, backend, database, or analytics SDK.
+- No video playback, recommendation model, AI-written text, or image hosting. Posters are CSS tiles.
+
+### 3. The logistics
+
+**Features out** (Won't Have, now)
+- Ordering picks per viewer → **A5a**, Next.
+- AI-written "Why You'll Love This" reasons → **A2**, Next; the trust risk must be tested first.
+- Spotlight Digest Email → **A6**, a separate Now item that reuses this rail's set.
+- Autoplay trailers on the rail (sensory overload, UXR-05).
+- "More like this / not for me" feedback, ratings, and Curator Profiles (A7, cut).
+- Save to My List from the rail, blocked by the sync bug BUG-1058.
+- Power Users in the test (guardrail).
+
+**Edge cases**
+- **Set runs out.** The viewer finishes every pick before the next publish → show the end card; never pad with algorithm titles (that would rebuild the warehouse).
+- **Franchise collision.** Every remaining eligible title collides with the rail → show fewer cards plus the end card rather than break FR4.
+- **Cross-device history gap.** A title was finished on TV but the phone doesn't know yet (BUG-1058/1061 pattern) → eligibility uses server-side watch history only, never device-local state.
+- **Poster fails to load** → show a solid text tile with the title; the card stays selectable.
+- **Mature content on a kids or restricted profile** → titles above the profile's maturity rating are ineligible, even if editors picked them.
+- **Safety / hallucination guard.** The rail can only render titles that exist in the published editor set *and* the live catalog with an editor ID. Any title without one is blocked, logged, and never shown. Editor notes are human-written; v1 generates no text.
+
+**Decision log**
+1. **Hard cap at 5, no "see more," even though editors pick 8–10.** The extra titles are a hidden queue that keeps the rail fresh, not a longer row. Showing them would recreate the warehouse that drove UXR-04 away.
+2. **Editors only; no per-viewer ordering or AI in v1.** Personalization (A5a) and AI reasons (A2) wait until this rail proves human curation lowers browse time. That keeps v1 inside one major-project slot and keeps the trust signal clean for the Discerning Viewer.
+
+**Evals**
+1. **Time-on-task:** in prototype usability sessions, median time from home load to Play on a Spotlight pick is **≤ 30 seconds**, against the 20-minute scroll in UXR-01. In production, median browse time before first play falls **25%** vs. control.
+2. **Rule accuracy:** across 1,000 simulated home renders with random watch histories, **100%** show zero finished titles, at most 1 title per franchise, 3–5 titles (or the end card), and only titles with an editor ID.
+3. **Safety triggers:** **0** Power User or holdout sessions see the rail, and **0** titles from outside the editor set render. Any occurrence pages the team and turns the flag off. If Power User churn rises or their LTV drops below $14.20, rollout stops.
 
 _____
 
@@ -77,4 +172,4 @@ _____
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+**Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single-file clickable prototype. It shows the full A1a flow: open home, pick from 3–5 hand-picked titles with no scroll, press Play, see the browse time, then mark the title finished to watch the rail replace it (finished titles hidden, one title per franchise, Power Users see no rail).

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine · Spotlight Curated Rail v1 (prototype)</title>
+<style>
+  [data-theme="light"] {
+    --bg: #f5f6f8; --surface: #ffffff; --border: #c8cdd5;
+    --text: #14171c; --muted: #454c57; --accent: #1f4fa8; --accent-fg: #ffffff;
+    --badge-bg: #e3ecfb; --badge-fg: #173f86;
+    --demo-bg: #fff4d6; --demo-fg: #4a3500; --demo-border: #d9b85c;
+    --toast-bg: #14171c; --toast-fg: #ffffff;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1115; --surface: #1a1d23; --border: #363c46;
+    --text: #eef0f3; --muted: #b5bcc7; --accent: #8fb6ff; --accent-fg: #0b1220;
+    --badge-bg: #1d3157; --badge-fg: #d6e4ff;
+    --demo-bg: #3a2e0c; --demo-fg: #ffe8a8; --demo-border: #7a6320;
+    --toast-bg: #eef0f3; --toast-fg: #14171c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .demo { background: var(--demo-bg); color: var(--demo-fg); border-bottom: 1px solid var(--demo-border);
+    padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: .85rem; }
+  .demo strong { font-weight: 700; }
+  .demo select, .demo button { background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 8px; font-size: .85rem; }
+
+  .appbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;
+    background: var(--surface); border-bottom: 1px solid var(--border); }
+  .wordmark { font-weight: 800; letter-spacing: .02em; font-size: 1.15rem; }
+  .ghost { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; }
+
+  main { padding: 18px 20px 40px; max-width: 1200px; margin: 0 auto; }
+
+  /* Spotlight rail */
+  .rail-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+  .rail-head h1 { font-size: 1.35rem; margin: 0; }
+  .badge { display: inline-block; background: var(--badge-bg); color: var(--badge-fg); border-radius: 999px;
+    padding: 2px 10px; font-size: .8rem; font-weight: 700; }
+  .rail-sub { color: var(--muted); font-size: .9rem; }
+  .rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0;
+    text-align: left; color: var(--text); overflow: hidden; display: flex; flex-direction: column; }
+  .card:hover { border-color: var(--accent); }
+  .poster { height: 150px; display: flex; align-items: flex-end; padding: 10px; color: #ffffff;
+    font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
+  .card .info { padding: 8px 10px 10px; }
+  .card .t { font-weight: 700; display: block; }
+  .card .m { color: var(--muted); font-size: .82rem; display: block; }
+  .tag { display: inline-block; margin-top: 4px; font-size: .75rem; font-weight: 700; background: var(--badge-bg);
+    color: var(--badge-fg); padding: 1px 8px; border-radius: 999px; }
+  .endcard { border: 1px dashed var(--border); border-radius: 10px; padding: 14px; display: flex;
+    flex-direction: column; justify-content: center; gap: 8px; color: var(--text); background: var(--surface); }
+  .endcard p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+  .rows { margin-top: 34px; }
+  .rows h2 { font-size: 1rem; margin: 18px 0 8px; color: var(--muted); }
+  .row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+  .mini { flex: 0 0 120px; height: 70px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); font-size: .78rem; padding: 6px; }
+
+  /* Detail */
+  .detail { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 700px) { .detail { grid-template-columns: 1fr; } }
+  .detail .poster { height: 360px; border-radius: 10px; font-size: 1.5rem; }
+  .detail h1 { margin: 6px 0 4px; font-size: 1.8rem; }
+  .meta { color: var(--muted); margin: 0 0 12px; }
+  .note { border-left: 4px solid var(--accent); padding: 6px 12px; margin: 14px 0 20px; background: var(--surface); border-radius: 0 8px 8px 0; }
+  .note small { display: block; color: var(--muted); font-size: .8rem; }
+  .primary { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 8px; padding: 12px 26px;
+    font-weight: 800; font-size: 1.05rem; }
+  .back { background: none; border: 0; color: var(--accent); padding: 0; margin-bottom: 14px; font-weight: 700; }
+
+  /* Playing */
+  .player { background: #000000; color: #ffffff; border-radius: 12px; height: 300px; display: flex;
+    flex-direction: column; justify-content: flex-end; padding: 18px; }
+  .player .bar { height: 6px; background: #4a4a4a; border-radius: 3px; margin-top: 12px; overflow: hidden; }
+  .player .bar span { display: block; height: 100%; width: 8%; background: #ffffff; }
+  .result { margin: 18px 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .result .big { font-size: 1.6rem; font-weight: 800; }
+  .result p { margin: 4px 0 0; color: var(--muted); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; font-weight: 700; }
+
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--toast-bg);
+    color: var(--toast-fg); padding: 10px 16px; border-radius: 8px; font-weight: 600; max-width: 90vw; }
+  .toast[hidden] { display: none; }
+  .note-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+</style>
+</head>
+<body>
+<div class="demo" role="region" aria-label="Prototype controls">
+  <strong>Prototype controls</strong>
+  <label>Viewer segment
+    <select id="segment">
+      <option value="wanderer">Wanderer (treatment)</option>
+      <option value="casual">Casual Browser (treatment)</option>
+      <option value="power">Power User (excluded)</option>
+    </select>
+  </label>
+  <button type="button" id="nextWeek">Simulate next week's set</button>
+  <button type="button" id="reset">Reset demo</button>
+  <span id="poolInfo"></span>
+</div>
+
+<header class="appbar">
+  <span class="wordmark">StreamLine</span>
+  <button type="button" class="ghost" id="themeToggle" aria-pressed="true">☀️ Light theme</button>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+// ---- Mock data (no external APIs) ----
+// Editor sets: ordered queues. The rail shows up to RAIL_MAX eligible titles from the current set.
+const RAIL_MAX = 4;   // within the 3–5 cap (FR2)
+const RAIL_MIN = 3;
+const SETS = [
+  { label: "Week of Dec 7", titles: [
+    { id: "t1", title: "The Quiet Harbor", year: 2019, runtime: "1h 48m", genre: "Drama", franchise: "harbor", color: "#23415f",
+      note: "A lighthouse keeper's last winter. Slow and generous; best with the lights low.", editor: "ed-03" },
+    { id: "t2", title: "Ordinary Saints", year: 2018, runtime: "1h 58m", genre: "Drama", franchise: "saints", color: "#5a1f2b",
+      note: "Three siblings, one kitchen, one long weekend.", editor: "ed-01" },
+    { id: "t3", title: "Night Freight", year: 2017, runtime: "2h 02m", genre: "Thriller", franchise: "nightfreight", color: "#2f3b6b",
+      note: "A heist told almost entirely inside one train car. Tense, never loud.", editor: "ed-02" },
+    { id: "t4", title: "Night Freight II", year: 2020, runtime: "1h 55m", genre: "Thriller", franchise: "nightfreight", color: "#3b2f6b",
+      note: "The rare sequel that earns it. Watch the first one first.", editor: "ed-02" },
+    { id: "t5", title: "Salt & Static", year: 2022, runtime: "1h 32m", genre: "Documentary", franchise: "salt", color: "#1f4d3d",
+      note: "Radio operators on a remote island. A hidden gem almost nobody has found.", editor: "ed-01" },
+    { id: "t6", title: "Paper Lanterns", year: 2021, runtime: "1h 36m", genre: "Romantic comedy", franchise: "lanterns", color: "#5c3a1c",
+      note: "Two strangers, one missed train, one long night. Funny without trying too hard.", editor: "ed-03" },
+    { id: "t7", title: "The Long Field", year: 2016, runtime: "2h 10m", genre: "Western", franchise: "longfield", color: "#4a2c5e",
+      note: "Wide skies, few words. For an evening with nowhere else to be.", editor: "ed-02" },
+    { id: "t8", title: "Kettle Club", year: 2023, runtime: "6 episodes", genre: "Comedy series", franchise: "kettle", color: "#3d3d3d",
+      note: "Short, warm episodes about a retirees' baking club. Two is the perfect dose.", editor: "ed-01" }
+  ]},
+  { label: "Week of Dec 14", titles: [
+    { id: "u1", title: "Low Tide Letters", year: 2020, runtime: "1h 41m", genre: "Drama", franchise: "lowtide", color: "#23415f",
+      note: "A postwoman reads the letters she can't deliver. Quietly devastating.", editor: "ed-03" },
+    { id: "u2", title: "Glass Orchard", year: 2015, runtime: "1h 50m", genre: "Mystery", franchise: "orchard", color: "#1f4d3d",
+      note: "A slow-burn mystery that trusts you to keep up.", editor: "ed-02" },
+    { id: "u3", title: "Ferris & Fog", year: 2022, runtime: "1h 28m", genre: "Animation", franchise: "ferris", color: "#5c3a1c",
+      note: "Hand-drawn and odd in the best way. Short enough for a weeknight.", editor: "ed-01" },
+    { id: "u4", title: "The Archivist", year: 2019, runtime: "8 episodes", genre: "Drama series", franchise: "archivist", color: "#4a2c5e",
+      note: "One case per episode, one secret across the season.", editor: "ed-03" },
+    { id: "u5", title: "Copper Sky", year: 2018, runtime: "2h 04m", genre: "Sci-fi", franchise: "copper", color: "#2f3b6b",
+      note: "Big ideas, small cast, no explosions required.", editor: "ed-02" }
+  ]}
+];
+const CATALOG_IDS = new Set(SETS.flatMap(s => s.titles.map(t => t.id))); // live catalog (safety guard)
+const ALGO_ROWS = [
+  { name: "Because you watched Steel Vector", items: ["Steel Vector 2", "Steel Vector 3", "Steel Vector: Origins", "Steel Vector Rising", "Steel Vector 4", "Steel Vector: Legacy"] },
+  { name: "Trending now", items: ["Crimson Protocol", "Laugh Track", "Deep Orbit", "Last Call", "Heatline", "Wild Card", "Rookies", "Afterburn"] }
+];
+
+// ---- State (single in-memory object; no localStorage) ----
+const initialState = () => ({
+  screen: "home", selected: null, setIndex: 0,
+  finished: new Set(["t2"]),        // viewer already finished "Ordinary Saints" -> hidden (FR5)
+  started: new Set(), shown: [],    // shown = current rail ids, in slot order
+  segment: document.getElementById("segment").value,
+  sessionStart: performance.now(), lastFound: null
+});
+let state = initialState();
+
+// ---- Rail logic (FR2–FR7) ----
+function eligible(t) {
+  return CATALOG_IDS.has(t.id) && !!t.editor && !state.finished.has(t.id); // safety guard + FR3 + FR5
+}
+function buildRail() {
+  const set = SETS[state.setIndex].titles;
+  // Keep current slots that are still eligible (started-but-unfinished titles stay put)
+  let rail = state.shown.map(id => set.find(t => t.id === id)).filter(t => t && eligible(t));
+  const added = [];
+  for (const t of set) {                                   // fill empty slots in editor order
+    if (rail.length >= RAIL_MAX) break;
+    if (rail.some(r => r.id === t.id) || !eligible(t)) continue;
+    if (rail.some(r => r.franchise === t.franchise)) continue; // FR4: skip franchise collisions
+    rail.push(t); if (state.shown.length) added.push(t);
+  }
+  state.shown = rail.map(t => t.id);
+  return { rail, added };
+}
+
+// ---- Rendering ----
+const app = document.getElementById("app");
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function fmt(ms) { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function poster(t, cls = "") { return `<div class="poster ${cls}" style="background:${t.color}" aria-hidden="true">${esc(t.title)}</div>`; }
+
+function renderHome() {
+  let html = "";
+  if (state.segment === "power") {
+    html += `<div class="note-box"><strong>Home is unchanged for Power Users.</strong> <span class="rail-sub">They are excluded from the v1 test to protect the guardrail (churn flat, LTV ≥ $14.20).</span></div>`;
+  } else {
+    const { rail, added } = buildRail();
+    html += `<section aria-labelledby="sp-h">
+      <div class="rail-head"><h1 id="sp-h">Spotlight</h1><span class="badge">Hand-picked by StreamLine editors</span>
+      <span class="rail-sub">${esc(SETS[state.setIndex].label)} · ${rail.length} pick${rail.length === 1 ? "" : "s"}</span></div>
+      <div class="rail">` +
+      rail.map(t => `<button type="button" class="card" data-id="${t.id}" aria-label="${esc(t.title)}, ${t.year}, ${esc(t.genre)}${state.started.has(t.id) ? ", in progress" : ""}">
+        ${poster(t)}<span class="info"><span class="t">${esc(t.title)}</span><span class="m">${t.year} · ${esc(t.genre)}</span>
+        ${state.started.has(t.id) ? '<span class="tag">Continue</span>' : ""}</span></button>`).join("") +
+      (rail.length < RAIL_MIN ? `<div class="endcard"><strong>You've seen this week's picks.</strong><p>New ones arrive Monday. We won't fill this space with algorithm picks.</p></div>` : "") +
+      `</div></section>`;
+    if (added.length) toast("New pick from the editors: " + added.map(t => t.title).join(", "));
+  }
+  html += `<div class="rows" aria-label="Other home rows">` + ALGO_ROWS.map(r =>
+    `<h2>${esc(r.name)}</h2><div class="row">${r.items.map(i => `<div class="mini">${esc(i)}</div>`).join("")}</div>`).join("") + `</div>`;
+  app.innerHTML = html;
+  app.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => go("detail", c.dataset.id)));
+}
+
+function findTitle(id) { for (const s of SETS) { const t = s.titles.find(x => x.id === id); if (t) return t; } }
+
+function renderDetail() {
+  const t = findTitle(state.selected);
+  app.innerHTML = `<button type="button" class="back" id="back">← Back to home</button>
+    <div class="detail">${poster(t)}
+      <div><span class="badge">Hand-picked by StreamLine editors</span>
+        <h1>${esc(t.title)}</h1><p class="meta">${t.year} · ${esc(t.runtime)} · ${esc(t.genre)}</p>
+        <div class="note">${esc(t.note)}<small>Editor's note</small></div>
+        <button type="button" class="primary" id="play">▶ ${state.started.has(t.id) ? "Continue" : "Play"}</button>
+      </div></div>`;
+  document.getElementById("back").onclick = () => go("home");
+  document.getElementById("play").onclick = () => {
+    state.lastFound = performance.now() - state.sessionStart; // primary metric: session open -> first play
+    state.started.add(t.id); go("playing", t.id);
+  };
+  document.getElementById("play").focus();
+}
+
+function renderPlaying() {
+  const t = findTitle(state.selected);
+  app.innerHTML = `<div class="player" role="img" aria-label="Playback placeholder"><div style="font-size:1.4rem;font-weight:800">▶ Now playing: ${esc(t.title)}</div>
+      <div class="bar"><span></span></div></div>
+    <div class="result"><div class="big">Found in ${fmt(state.lastFound)}</div>
+      <p>Time from opening the app to Play. That's the primary metric: median browse time before first play, target −25% vs. control. Viewers described a 20-minute scroll before (UXR-01).</p></div>
+    <div class="actions"><button type="button" class="primary" id="finish">Mark as finished (demo)</button>
+      <button type="button" class="secondary" id="home">Stop and go home</button></div>`;
+  document.getElementById("finish").onclick = () => { state.finished.add(t.id); state.started.delete(t.id); go("home"); };
+  document.getElementById("home").onclick = () => go("home");
+  document.getElementById("finish").focus();
+}
+
+function go(screen, id) {
+  state.screen = screen; if (id) state.selected = id;
+  if (screen === "home") state.sessionStart = performance.now(); // each return home starts a new browse
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  ({ home: renderHome, detail: renderDetail, playing: renderPlaying })[state.screen]();
+  const set = SETS[state.setIndex].titles;
+  const left = set.filter(t => !state.finished.has(t.id)).length;
+  document.getElementById("poolInfo").textContent = `Editors' set: ${set.length} titles, ${left} unwatched · finished titles are hidden`;
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast"); el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 3500);
+}
+
+// ---- Controls ----
+document.getElementById("segment").onchange = e => { state.segment = e.target.value; go("home"); };
+document.getElementById("nextWeek").onclick = () => {
+  state.setIndex = (state.setIndex + 1) % SETS.length; state.shown = []; go("home");
+  toast("New weekly set published: " + SETS[state.setIndex].label);
+};
+document.getElementById("reset").onclick = () => { state = initialState(); go("home"); };
+
+const root = document.documentElement, themeBtn = document.getElementById("themeToggle");
+function setTheme(t) {
+  root.setAttribute("data-theme", t);
+  themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+  themeBtn.textContent = t === "dark" ? "☀️ Light theme" : "🌙 Dark theme";
+}
+themeBtn.onclick = () => setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+setTheme(window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+
+render();
+</script>
+</body>
+</html>
