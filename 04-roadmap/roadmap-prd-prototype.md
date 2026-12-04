@@ -77,7 +77,7 @@ _____
 
 **Press release**
 
-> *StreamLine brings back the curator.* Starting this quarter, Wanderers and Casual Browsers who open StreamLine see Spotlight first: three to five films and series hand-picked by StreamLine's editors, with at most one from any franchise and nothing the viewer has already finished. Viewers told us the catalog "became a warehouse" (UXR-04), that one action film turns into three sequels (UXR-02, BUG-1091), and that they scroll for twenty minutes and close the app with nothing watched (UXR-01). Spotlight replaces that scroll with a short list a person stands behind.
+> *StreamLine brings back the curator.* Starting this quarter, Wanderers and Casual Browsers who open StreamLine see Spotlight first: three to five films and series hand-picked by StreamLine's editors, each with a one-line note on *why* it's worth your evening, with at most one from any franchise and nothing the viewer has already finished. Viewers told us the catalog "became a warehouse" (UXR-04), that one action film turns into three sequels (UXR-02, BUG-1091), and that they scroll for twenty minutes and close the app with nothing watched (UXR-01). Spotlight replaces that scroll with a short list a person stands behind, and says why.
 >
 > Spotlight stays fresh without growing. When a viewer finishes a pick, the editors' next pick takes its place, and a new set arrives every week. There is no "see more" and no endless row, just a few good choices and a reason to trust them. For the discerning viewer who left for a competitor's "two hand-picked films a week," Spotlight brings that ritual back inside StreamLine.
 
@@ -95,8 +95,8 @@ _____
 
 1. *As an* Overwhelmed Browser who opens StreamLine with no title in mind, *I want* a few picks waiting at the top of home *so that* I can start something without scrolling.
    - **Acceptance:** On home load the rail and all its cards are visible without scrolling. It shows 3–5 titles. Selecting a card and pressing Play logs a first-play event with time since session open.
-2. *As a* Discerning Viewer who stopped trusting the algorithm, *I want* to see that a person chose these picks and that they aren't sequels of each other *so that* I can trust them the way I trusted the competitor's weekly email.
-   - **Acceptance:** The rail header always reads "Hand-picked by StreamLine editors." Every title has an editor ID. No two titles in the rail share a franchise, including after a replacement.
+2. *As a* Discerning Viewer who stopped trusting the algorithm, *I want* to see that a person chose these picks, why they chose each one, and that they aren't sequels of each other *so that* I can trust them the way I trusted the competitor's weekly email.
+   - **Acceptance:** The rail header always reads "Hand-picked by StreamLine editors." Every card shows the editor's "why" line on the rail itself, without opening the title. Every title has an editor ID. No two titles in the rail share a franchise, including after a replacement.
 3. *As a* viewer who finished one of this week's picks, *I want* the rail to replace it with a fresh editor pick *so that* Spotlight never fills up with things I've already seen.
    - **Acceptance:** A finished title is gone on the next home load. The next unwatched, franchise-compatible title from the editors' set fills its slot, and a notice names the new pick. A title the viewer started but didn't finish stays, marked "Continue."
 
@@ -104,15 +104,15 @@ _____
 
 | # | Screen | UI elements |
 |---|---|---|
-| 1 | **Entry point: Home with the Spotlight rail** | App bar (StreamLine wordmark, theme toggle) · Spotlight header "Spotlight · Hand-picked by StreamLine editors" + "This week's picks" · 3–5 pick cards (poster tile, title, year · genre; "Continue" tag if started) · "New pick added" notice when a slot is replaced · "You've seen this week's picks" end card when fewer than 3 unwatched remain · regular home rows below the fold, unchanged |
-| 2 | **Feature core: Pick detail** | Back to home · poster tile · title, year, runtime, genre · "Hand-picked by StreamLine editors" badge · one-line editor note (Should Have) · primary **Play** button |
+| 1 | **Entry point: Home with the Spotlight rail** | App bar (StreamLine wordmark, theme toggle) · Spotlight header "Spotlight · Hand-picked by StreamLine editors" + "This week's picks" · 3–5 pick cards (poster tile, title, year · genre, **editor's "why" line** of 90 characters or fewer; "Continue" tag if started) · "New pick added" notice when a slot is replaced · "You've seen this week's picks" end card when fewer than 3 unwatched remain · regular home rows below the fold, unchanged |
+| 2 | **Feature core: Pick detail** | Back to home · poster tile · title, year, runtime, genre · "Hand-picked by StreamLine editors" badge · editor's "why" note in full, marked "Why we picked it" · primary **Play** button |
 | 3 | **Success / confirmation: Now playing** | "Now playing" title · playback placeholder with progress bar · "Found in M:SS from opening the app" (the primary metric, made visible) · **Mark as finished** (demo stand-in for completion) · **Back to home** |
 
 **Functional requirements** (from the Must Haves)
 
 1. **FR1 · Placement.** The Spotlight rail is the first module on home. Its header and every card are fully visible without scrolling at a 1280×720 TV viewport and a 390×844 mobile viewport.
 2. **FR2 · Hard cap.** The rail shows at least 3 and at most 5 titles whenever the editors' set has 3 or more eligible titles. There is no "see more," expand, or horizontal infinite scroll.
-3. **FR3 · Editor-only, labeled.** 100% of rail titles come from the published editor set and carry an editor ID; 0% come from the recommendation engine. The "Hand-picked by StreamLine editors" label renders every time the rail does.
+3. **FR3 · Editor-only, labeled, explained.** 100% of rail titles come from the published editor set and carry an editor ID; 0% come from the recommendation engine. The "Hand-picked by StreamLine editors" label renders every time the rail does. 100% of rail cards show a human-written "why" line of 90 characters or fewer on the card itself; a title without one is ineligible.
 4. **FR4 · Franchise rule.** At any moment the rail holds at most 1 title per franchise ID, including after a replacement.
 5. **FR5 · Hide finished.** Any title the viewer has finished (≥ 90% watched, from server-side watch history, not device-local) is never rendered in the rail.
 6. **FR6 · Replace on finish.** When a rail title is finished, the next home load fills its slot with the next eligible title in the editors' set order (unfinished, not already shown, franchise-compatible).
@@ -130,6 +130,7 @@ _____
 | The editors publish a new weekly set | The rail rebuilds from the new set (unfinished titles only, franchise rule applied) on the next home load |
 | A title in the set loses its license mid-week | Remove it at render and fill the slot as if it were finished |
 | The account is a Power User or in the holdout | No rail; home is unchanged |
+| An editor pick has no "why" line, or it runs over 90 characters | The title is ineligible until an editor fixes it; never truncate it mid-thought or auto-generate a replacement |
 | The viewer presses Play on a rail pick | Log first play with time since session open, the primary metric |
 
 **Technical constraints (what not to build)**
@@ -155,15 +156,15 @@ _____
 - **Cross-device history gap.** A title was finished on TV but the phone doesn't know yet (BUG-1058/1061 pattern) → eligibility uses server-side watch history only, never device-local state.
 - **Poster fails to load** → show a solid text tile with the title; the card stays selectable.
 - **Mature content on a kids or restricted profile** → titles above the profile's maturity rating are ineligible, even if editors picked them.
-- **Safety / hallucination guard.** The rail can only render titles that exist in the published editor set *and* the live catalog with an editor ID. Any title without one is blocked, logged, and never shown. Editor notes are human-written; v1 generates no text.
+- **Safety / hallucination guard.** The rail can only render titles that exist in the published editor set *and* the live catalog with an editor ID. Any title without one is blocked, logged, and never shown. Every "why" line is human-written and reviewed; v1 generates no text, so no AI reason can misdescribe a title.
 
 **Decision log**
 1. **Hard cap at 5, no "see more," even though editors pick 8–10.** The extra titles are a hidden queue that keeps the rail fresh, not a longer row. Showing them would recreate the warehouse that drove UXR-04 away.
-2. **Editors only; no per-viewer ordering or AI in v1.** Personalization (A5a) and AI reasons (A2) wait until this rail proves human curation lowers browse time. That keeps v1 inside one major-project slot and keeps the trust signal clean for the Discerning Viewer.
+2. **Editors only; no per-viewer ordering or AI in v1.** The "why" is written by editors and is about the title, not the viewer. Personalization (A5a) and AI-written, taste-based reasons (A2) wait until this rail proves human curation lowers browse time. That keeps v1 inside one major-project slot and keeps the trust signal clean for the Discerning Viewer.
 
 **Evals**
-1. **Time-on-task:** in prototype usability sessions, median time from home load to Play on a Spotlight pick is **≤ 30 seconds**, against the 20-minute scroll in UXR-01. In production, median browse time before first play falls **25%** vs. control.
-2. **Rule accuracy:** across 1,000 simulated home renders with random watch histories, **100%** show zero finished titles, at most 1 title per franchise, 3–5 titles (or the end card), and only titles with an editor ID.
+1. **Time-on-task:** in prototype usability sessions, median time from home load to Play on a Spotlight pick is **≤ 30 seconds**, against the 20-minute scroll in UXR-01, and at least 4 of 5 participants name the editor's "why" as a reason for their choice. In production, median browse time before first play falls **25%** vs. control.
+2. **Rule accuracy:** across 1,000 simulated home renders with random watch histories, **100%** show zero finished titles, at most 1 title per franchise, 3–5 titles (or the end card), and only titles with an editor ID and a "why" line of 90 characters or fewer.
 3. **Safety triggers:** **0** Power User or holdout sessions see the rail, and **0** titles from outside the editor set render. Any occurrence pages the team and turns the flag off. If Power User churn rises or their LTV drops below $14.20, rollout stops.
 
 _____
@@ -172,4 +173,4 @@ _____
 
 _A visual or interactive model of your proposed solution._
 
-**Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single-file clickable prototype. It shows the full A1a flow: open home, pick from 3–5 hand-picked titles with no scroll, press Play, see the browse time, then mark the title finished to watch the rail replace it (finished titles hidden, one title per franchise, Power Users see no rail).
+**Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single-file clickable prototype. It shows the full A1a flow: open home, pick from 3–5 hand-picked titles with no scroll, each card showing the editor's one-line "why", press Play, see the browse time, then mark the title finished to watch the rail replace it (finished titles hidden, one title per franchise, Power Users see no rail).
