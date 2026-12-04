@@ -8,7 +8,7 @@
 
 _Initiative: **StreamLine Spotlight**. Primary metric (M3): **median browse time before first play** (target −25%). Guardrail: **Power User churn flat, LTV ≥ $14.20**. Team: 10 people, two-week sprints, quarterly release (6 sprints per cycle)._
 
-_Backlog: the Lab 1 StreamLine A1–A10 table. The big bet A1 is split into a v1 row (A1a, Now) and a full rollout row (A1, Next)._
+_Backlog: the Lab 1 StreamLine A1–A10 table. Two big bets are split: A1 into a v1 row (A1a, Now) and a full rollout (A1, Next); A5 into a ranking-only v1 (A5a, Next) and the full AI queue (A5, Later)._
 
 ### Scoring
 
@@ -20,8 +20,9 @@ Quadrant rule: Value 4–5 = high; Effort 1–2 = low. Quick Win = high value, l
 | A1 | Spotlight Curated Rail, full rollout: all segments and devices, weekly editorial refresh | 5 | 4 | Major Project | 70 Core | Next | Scales the rail only after A1a shows browse time falling; Power Users join last, behind the guardrail. |
 | A2 | "Why You'll Love This" label | 4 | 2 | Quick Win | 70 Core | Next | A one-line reason a title fits cuts decision paralysis (UXR-01, UXR-12), but a generic AI reason risks the very trust this persona lost (UXR-10), and there's no hover on TV; scope it carefully after A1a proves the rail. |
 | A3 | Hidden Gem Badge | 3 | 1 | Fill-In | 70 Core | Later | Answers "no hidden gems" (UXR-02) cheaply, but a badge adds signal without shortening the search; a distraction this quarter. |
-| A4 | Mood-Based Entry Point | 4 | 3 | Major Project | 70 Core | Later | Strong fit for Casual Browsers ("quiet Sunday", UXR-09), but it filters the Spotlight rail, so it needs A1's full rail first; the team can't run two major projects at once. |
-| A5 | Personalized Spotlight Queue | 4 | 5 | Major Project | 10 Explore | Later | An unproven AI bet: the current engine doesn't learn (BUG-1091), so prove human curation (A1) before automating it per taste profile. |
+| A4 | Mood-Based Entry Point | 4 | 3 | Major Project | 70 Core | Later | Strong fit for Casual Browsers ("quiet Sunday", UXR-09), but it filters the Spotlight rail, so it needs the full rail (A1) and per-viewer ranking (A5a) first; Next already holds two sequenced major projects. |
+| A5a | Personalized Spotlight Queue v1: rank the editors' rail and email picks per viewer | 5 | 3 | Major Project | 70 Core | Next | Narrows an already short, curated list to the 2–3 titles that fit each viewer, cutting browse time further; humans still choose the titles, so it avoids the distrust of the algorithm (UXR-02, UXR-10). Ranks on A1a/A6 play and click data. |
+| A5 | Personalized Spotlight Queue, full: AI-generated "Your Spotlight" list per taste profile | 4 | 5 | Major Project | 10 Explore | Later | The engine still doesn't learn (BUG-1091), and viewers distrust algorithmic picks (UXR-10); prove per-viewer ranking (A5a) before letting AI choose the titles. |
 | A6 | Spotlight Digest Email | 4 | 2 | Quick Win | 20 Adjacent | Now | Copies the exact workaround that pulled UXR-04 away (a competitor's "two hand-picked films a week"), so viewers open the app with a pick already chosen; low effort because it reuses A1a's editorial picks. |
 | A7 | Curator Profiles | 3 | 3 | Time Sinker | 10 Explore | Cut | Following curators adds another surface to browse before we know the curated rail earns trust. |
 | A8 | Watch Party (Spotlight) | 2 | 5 | Time Sinker | 20 Adjacent | Cut | A sales request for group viewing; does nothing for a solo viewer's time to choose, and sync plus chat is very costly. |
@@ -39,14 +40,15 @@ _This cycle (one quarterly release, Sprints 1–6). One major project v1 plus on
 
 _The next one to two cycles. One line of scope each._
 
-- **A1 · Spotlight Curated Rail, full rollout (Major Project):** all segments and devices with a weekly editorial refresh; Power Users added last, behind the guardrail.
+- **A1 · Spotlight Curated Rail, full rollout (Major Project, first):** all segments and devices with a weekly editorial refresh; Power Users added last, behind the guardrail.
+- **A5a · Personalized Spotlight Queue v1 (Major Project, after A1):** reorder the editor-picked rail and digest titles for each viewer using A1a/A6 plays, clicks, and completions; no AI-chosen titles.
 - **A2 · "Why You'll Love This" label (Quick Win, scoping started):** start with editor-written reasons on Spotlight rail titles, shown on focus on TV and on hover on web, in its own test group; switch to AI-written reasons only after a quality check.
 
 ### Later
 
 _10% explore bets plus the rest of the backlog. Each is an outcome and where the request came from._
 
-- **A5 · Personalized Spotlight Queue (10 Explore):** each viewer gets a "Your Spotlight" list tuned to their taste profile. _Source: M3 Cohort data._
+- **A5 · Personalized Spotlight Queue, full (10 Explore):** each viewer gets an AI-generated "Your Spotlight" list tuned to their taste profile, built on A5a's proven ranking. _Source: M3 Cohort data._
 - **A4 · Mood-Based Entry Point:** viewers pick a mood at login and see a rail that fits it. _Source: M2 UXR (UXR-09, "quiet Sunday")._
 - **A3 · Hidden Gem Badge (Fill-In):** high-quality, little-watched titles get noticed. _Source: M3 Data._
 - **A9 · Advanced Filter Engine (Fill-In):** viewers who know what they want narrow by decade, language, or runtime. _Source: Engineering._
@@ -61,7 +63,7 @@ _10% explore bets plus the rest of the backlog. Each is an outcome and where the
 
 ### Now lane mix (70 / 20 / 10)
 
-**Now: 50 / 50 / 0** (A1a is 70 Core; A6 is 20 Adjacent). The core slot is the rail itself; the second slot takes the rail's picks to the inbox, the channel where the competitor won this persona. The only 10% bet with Value 4+ (A5) is Effort 5, too big for the second slot. Across the whole scored backlog the mix is 55 / 27 / 18 (6 Core, 3 Adjacent, 2 Explore of 11 rows).
+**Now: 50 / 50 / 0** (A1a is 70 Core; A6 is 20 Adjacent). The core slot is the rail itself; the second slot takes the rail's picks to the inbox, the channel where the competitor won this persona. The only 10% bet with Value 4+ (A5) is Effort 5, too big for the second slot. Across the whole scored backlog the mix is 58 / 25 / 17 (7 Core, 3 Adjacent, 2 Explore of 12 rows).
 
 _____
 
