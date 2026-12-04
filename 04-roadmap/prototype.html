@@ -48,11 +48,13 @@
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0;
     text-align: left; color: var(--text); overflow: hidden; display: flex; flex-direction: column; }
   .card:hover { border-color: var(--accent); }
-  .poster { height: 150px; display: flex; align-items: flex-end; padding: 10px; color: #ffffff;
+  .poster { height: 110px; display: flex; align-items: flex-end; padding: 10px; color: #ffffff;
     font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
   .card .info { padding: 8px 10px 10px; }
   .card .t { font-weight: 700; display: block; }
   .card .m { color: var(--muted); font-size: .82rem; display: block; }
+  .why { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: .86rem; line-height: 1.4; }
+  .why b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
   .tag { display: inline-block; margin-top: 4px; font-size: .75rem; font-weight: 700; background: var(--badge-bg);
     color: var(--badge-fg); padding: 1px 8px; border-radius: 999px; }
   .endcard { border: 1px dashed var(--border); border-radius: 10px; padding: 14px; display: flex;
@@ -72,7 +74,8 @@
   .detail h1 { margin: 6px 0 4px; font-size: 1.8rem; }
   .meta { color: var(--muted); margin: 0 0 12px; }
   .note { border-left: 4px solid var(--accent); padding: 6px 12px; margin: 14px 0 20px; background: var(--surface); border-radius: 0 8px 8px 0; }
-  .note small { display: block; color: var(--muted); font-size: .8rem; }
+  .note b { display: block; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .note { font-size: 1.1rem; }
   .primary { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 8px; padding: 12px 26px;
     font-weight: 800; font-size: 1.05rem; }
   .back { background: none; border: 0; color: var(--accent); padding: 0; margin-bottom: 14px; font-weight: 700; }
@@ -122,6 +125,7 @@
 // Editor sets: ordered queues. The rail shows up to RAIL_MAX eligible titles from the current set.
 const RAIL_MAX = 4;   // within the 3–5 cap (FR2)
 const RAIL_MIN = 3;
+const WHY_MAX = 90;   // max characters for the editor's why line (FR3)
 const SETS = [
   { label: "Week of Dec 7", titles: [
     { id: "t1", title: "The Quiet Harbor", year: 2019, runtime: "1h 48m", genre: "Drama", franchise: "harbor", color: "#23415f",
@@ -172,7 +176,8 @@ let state = initialState();
 
 // ---- Rail logic (FR2–FR7) ----
 function eligible(t) {
-  return CATALOG_IDS.has(t.id) && !!t.editor && !state.finished.has(t.id); // safety guard + FR3 + FR5
+  const hasWhy = typeof t.note === "string" && t.note.trim().length > 0 && t.note.length <= WHY_MAX; // FR3: human-written why line
+  return CATALOG_IDS.has(t.id) && !!t.editor && hasWhy && !state.finished.has(t.id); // safety guard + FR3 + FR5
 }
 function buildRail() {
   const set = SETS[state.setIndex].titles;
@@ -207,6 +212,7 @@ function renderHome() {
       <div class="rail">` +
       rail.map(t => `<button type="button" class="card" data-id="${t.id}" aria-label="${esc(t.title)}, ${t.year}, ${esc(t.genre)}${state.started.has(t.id) ? ", in progress" : ""}">
         ${poster(t)}<span class="info"><span class="t">${esc(t.title)}</span><span class="m">${t.year} · ${esc(t.genre)}</span>
+        <span class="why"><b>Why we picked it</b>${esc(t.note)}</span>
         ${state.started.has(t.id) ? '<span class="tag">Continue</span>' : ""}</span></button>`).join("") +
       (rail.length < RAIL_MIN ? `<div class="endcard"><strong>You've seen this week's picks.</strong><p>New ones arrive Monday. We won't fill this space with algorithm picks.</p></div>` : "") +
       `</div></section>`;
@@ -226,7 +232,7 @@ function renderDetail() {
     <div class="detail">${poster(t)}
       <div><span class="badge">Hand-picked by StreamLine editors</span>
         <h1>${esc(t.title)}</h1><p class="meta">${t.year} · ${esc(t.runtime)} · ${esc(t.genre)}</p>
-        <div class="note">${esc(t.note)}<small>Editor's note</small></div>
+        <div class="note"><b>Why we picked it</b>${esc(t.note)}</div>
         <button type="button" class="primary" id="play">▶ ${state.started.has(t.id) ? "Continue" : "Play"}</button>
       </div></div>`;
   document.getElementById("back").onclick = () => go("home");
