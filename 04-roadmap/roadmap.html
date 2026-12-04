@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine Spotlight · Now / Next / Later Roadmap</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #c9ced6;
+    --text: #15181d;
+    --muted: #434a55;
+    --accent: #1f4fa8;
+    --focus: #1f4fa8;
+    --now: #1d5e3a;
+    --next: #6a4a00;
+    --later: #3f3f8f;
+    --cut: #9b1c1c;
+    --chip70-bg: #dcebff; --chip70-fg: #0d3a7a;
+    --chip20-bg: #fde8c8; --chip20-fg: #6b3a00;
+    --chip10-bg: #ecdffb; --chip10-fg: #4b1d82;
+    --pill-bg: #eceff3; --pill-fg: #252a31;
+  }
+  [data-theme="dark"] {
+    --bg: #111317;
+    --surface: #1b1e24;
+    --border: #3a404a;
+    --text: #eceef1;
+    --muted: #b6bdc8;
+    --accent: #8fb6ff;
+    --focus: #8fb6ff;
+    --now: #7fd8a4;
+    --next: #f2c66d;
+    --later: #b4b4ff;
+    --cut: #ff9c9c;
+    --chip70-bg: #16315c; --chip70-fg: #cfe1ff;
+    --chip20-bg: #4a2f0b; --chip20-fg: #ffdcae;
+    --chip10-bg: #34204f; --chip10-fg: #e6d4ff;
+    --pill-bg: #2a2f37; --pill-fg: #e3e6ea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header { padding: 24px 28px 8px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  .sub { color: var(--muted); margin: 0; max-width: 70ch; }
+  .anchors { margin: 8px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .9rem; }
+  .anchors b { color: var(--text); }
+  .toggle {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer;
+  }
+  .mix {
+    margin: 12px 28px 0; padding: 12px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-left: 4px solid var(--now); border-radius: 8px;
+  }
+  .mix strong { font-size: 1.05rem; }
+  .mix p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+  main { padding: 16px 28px 32px; }
+  .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .lanes { grid-template-columns: 1fr; } }
+  .lane { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .lane h2 { margin: 0 0 2px; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+  .lane h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--lane-color); }
+  .lane .hint { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
+  .lane[data-lane="Now"] { --lane-color: var(--now); border-top: 4px solid var(--now); }
+  .lane[data-lane="Next"] { --lane-color: var(--next); border-top: 4px solid var(--next); }
+  .lane[data-lane="Later"] { --lane-color: var(--later); border-top: 4px solid var(--later); }
+  .card {
+    margin: 0 0 10px; padding: 12px;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card-btn {
+    display: block; width: 100%; text-align: left; padding: 0; margin: 0;
+    background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+  }
+  .card-btn .title { display: block; }
+  .card-btn:focus-visible, .toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .card .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .card .id { font-weight: 700; color: var(--muted); font-size: .85rem; }
+  .card .title { font-weight: 600; margin: 2px 0 8px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill, .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+  .pill { background: var(--pill-bg); color: var(--pill-fg); }
+  .chip.b70 { background: var(--chip70-bg); color: var(--chip70-fg); }
+  .chip.b20 { background: var(--chip20-bg); color: var(--chip20-fg); }
+  .chip.b10 { background: var(--chip10-bg); color: var(--chip10-fg); }
+  .chevron { color: var(--muted); font-size: .85rem; }
+  .details { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .9rem; }
+  .details[hidden] { display: none; }
+  .details dt { font-weight: 700; margin-top: 6px; }
+  .details dd { margin: 2px 0 0; color: var(--text); }
+  section.cut { margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--cut); border-radius: 10px; padding: 14px; }
+  section.cut h2 { margin: 0 0 8px; font-size: 1.15rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; }
+  footer { padding: 0 28px 28px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>StreamLine Spotlight · Now / Next / Later</h1>
+    <p class="sub">The persona is a discerning viewer who quit when the catalog "became a warehouse" (UXR-04). This roadmap replaces the endless scroll with curated picks someone can trust.</p>
+    <ul class="anchors">
+      <li><b>Primary metric:</b> median browse time before first play (target −25%)</li>
+      <li><b>Guardrail:</b> Power User churn flat, LTV ≥ $14.20</li>
+      <li><b>Team:</b> 10 people · two-week sprints · quarterly release</li>
+    </ul>
+  </div>
+  <button class="toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Dark theme</button>
+</header>
+
+<div class="mix" id="mix" role="note"></div>
+
+<main>
+  <div class="lanes">
+    <section class="lane" data-lane="Now" aria-labelledby="h-now">
+      <h2 id="h-now">Now</h2>
+      <p class="hint">This cycle (Sprints 1–6): one major project v1 plus one quick win</p>
+      <div id="lane-Now"></div>
+    </section>
+    <section class="lane" data-lane="Next" aria-labelledby="h-next">
+      <h2 id="h-next">Next</h2>
+      <p class="hint">Next one to two cycles</p>
+      <div id="lane-Next"></div>
+    </section>
+    <section class="lane" data-lane="Later" aria-labelledby="h-later">
+      <h2 id="h-later">Later</h2>
+      <p class="hint">Explore bets and the rest of the backlog</p>
+      <div id="lane-Later"></div>
+    </section>
+  </div>
+
+  <section class="cut" aria-labelledby="h-cut">
+    <h2 id="h-cut">Cut List</h2>
+    <table>
+      <thead><tr><th scope="col">ID</th><th scope="col">Feature</th><th scope="col">Reason</th></tr></thead>
+      <tbody id="cutBody"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>Generated from the same scoring data as <code>04-roadmap/roadmap-prd-prototype.md</code>. Quadrants: Value 4–5 = high, Effort 1–2 = low. Click a card to see its rationale and how it links to the metric.</footer>
+
+<script>
+const METRIC = "Median browse time before first play";
+const items = [
+  { id: "A1a", feature: "Spotlight v1: “Two picks tonight” editorial home row", value: 5, effort: 3, quadrant: "Major Project", bucket: "70", lane: "Now",
+    rationale: "Replaces the “warehouse” scroll with the two hand-picked films that won UXR-04's trust. Targets Wanderers + Casual Browsers (78% of base); Power User home is unchanged.",
+    metric: METRIC + ": viewers choose from two picks instead of scrolling. Guardrail: Power Users excluded from the test.",
+    ships: "Editor-curated row of two titles with a “why this, why you” note, behind a flag with a holdout control, for Wanderers and Casual Browsers.",
+    done: "Live to the test cohort by the end of Sprint 4; the Sprint 6 readout shows browse time vs. control and checks the guardrail; GA in the quarterly release if positive." },
+  { id: "A2", feature: "Fix “Because you watched” franchise repetition (BUG-1091)", value: 4, effort: 2, quadrant: "Quick Win", bucket: "70", lane: "Now",
+    rationale: "Stops one viewing from becoming a fixed preference (UXR-02, BUG-1091), so the first row is worth choosing from.",
+    metric: METRIC + ": more varied first-row picks mean fewer scrolls. Quality check: browse-to-play conversion must not drop.",
+    ships: "A franchise cap (at most one title from the same franchise per row) plus a variety rule, closing BUG-1091.",
+    done: "Live to all users by the end of Sprint 2; the share of same-franchise titles is down and conversion holds." },
+  { id: "A1", feature: "Spotlight full rollout: personalized, all segments and devices", value: 5, effort: 5, quadrant: "Major Project", bucket: "70", lane: "Next",
+    rationale: "Scales A1a only after it proves browse time drops; Power Users are added last to protect the guardrail.",
+    metric: METRIC + " across all segments; Mo. 0→1 retention toward the 74–79% seen in Spotlight cohorts.",
+    scope: "Personalized picks by taste cluster, weekly refresh, all devices; Power Users added last." },
+  { id: "A4", feature: "Mood & occasion browse rows", value: 4, effort: 3, quadrant: "Major Project", bucket: "70", lane: "Next",
+    rationale: "Gives Casual Browsers a way in without a title in mind (“quiet Sunday”, UXR-09, UXR-12).",
+    metric: METRIC + ": intent-based rows shorten the search for viewers with no title in mind.",
+    scope: "5–8 editor-defined mood rows on home, tagged from existing metadata." },
+  { id: "A3", feature: "“More like this / not this franchise” feedback", value: 4, effort: 2, quadrant: "Quick Win", bucket: "70", lane: "Next",
+    rationale: "Lets viewers correct the engine themselves (future-state Stage 2), which feeds A1 personalization.",
+    metric: METRIC + ": better-tuned picks over time; also improves pick acceptance.",
+    scope: "Two-button control on Spotlight and recommendation cards that feeds the ranking (scoping started)." },
+  { id: "A10", feature: "AI “evening concierge”", value: 4, effort: 5, quadrant: "Major Project", bucket: "10", lane: "Later",
+    rationale: "An unproven bet on conversational choosing; it depends on A5 search and A1 taste data.",
+    metric: METRIC + ": could get close to zero if viewers trust the picks.",
+    outcome: "Viewers describe their mood in plain language and get two reasoned picks.",
+    source: "Future-state journey (“guide, not just a player”); UXR-02's wish for a human-style curator." },
+  { id: "A8", feature: "“Two picks this week” email / push digest", value: 4, effort: 2, quadrant: "Quick Win", bucket: "20", lane: "Later",
+    rationale: "Competes on the same channel that pulled UXR-04 away, but only once in-app picks are proven worth sending.",
+    metric: METRIC + ": viewers arrive with a pick already chosen. Also supports Mo. 1 retention.",
+    outcome: "StreamLine, not a competitor, delivers the weekly pick.",
+    source: "UXR-04 lapsed subscriber, who left for a competitor's weekly email." },
+  { id: "A5", feature: "Descriptive / natural-language search (BUG-1080)", value: 4, effort: 5, quadrant: "Major Project", bucket: "70", lane: "Later",
+    rationale: "Fixes the fallback when picks miss, but it is a large search rebuild; A1–A4 reduce browsing first.",
+    metric: METRIC + ": fewer failed searches when picks miss.",
+    outcome: "A search for a mood or description returns relevant titles.",
+    source: "BUG-1080; UXR-07 (“slow quiet French drama” returns an action film)." },
+  { id: "A6", feature: "My List cross-device sync (BUG-1058)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70", lane: "Later",
+    rationale: "A platform-team fix that protects completion more than browse time.",
+    metric: "Indirect: a chosen pick isn't lost, so viewers don't search again. Supports 30-min completion.",
+    outcome: "A title saved on the phone is waiting on the TV.",
+    source: "BUG-1058 (340+ support tickets this quarter); UXR-06, UXR-11." },
+  { id: "A7", feature: "Autoplay trailer off switch & volume respect", value: 3, effort: 1, quadrant: "Fill-In", bucket: "70", lane: "Later",
+    rationale: "Reduces sensory overload on home but doesn't shorten the search; a distraction this quarter.",
+    metric: "Weak link to browse time; mainly comfort on home.",
+    outcome: "Home no longer blasts trailers at full volume.",
+    source: "UXR-05." },
+  { id: "A9", feature: "Friend-to-friend pick sharing", value: 3, effort: 4, quadrant: "Time Sinker", bucket: "10", lane: "Cut",
+    reason: "Time Sinker: needs a social graph StreamLine doesn't have (Effort 4), and the evidence is a single session (UXR-10). Spotlight's editorial picks test the same need, a trusted human source, much more cheaply. Revisit only if A1 shows trust in human picks." }
+];
+
+const BUCKET_LABEL = { "70": "70 Core", "20": "20 Adjacent", "10": "10 Explore" };
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+function cardHTML(it) {
+  const detId = "det-" + it.id;
+  let extra = "";
+  if (it.lane === "Now") extra = `<dt>What ships</dt><dd>${esc(it.ships)}</dd><dt>When it's done</dt><dd>${esc(it.done)}</dd>`;
+  if (it.lane === "Next") extra = `<dt>Scope</dt><dd>${esc(it.scope)}</dd>`;
+  if (it.lane === "Later") extra = `<dt>Outcome</dt><dd>${esc(it.outcome)}</dd><dt>Request came from</dt><dd>${esc(it.source)}</dd>`;
+  return `<div class="card"><button type="button" class="card-btn" aria-expanded="false" aria-controls="${detId}">
+    <span class="top"><span class="id">${esc(it.id)}</span><span class="chevron" aria-hidden="true">▸ details</span></span>
+    <span class="title">${esc(it.feature)}</span>
+    <span class="meta">
+      <span class="pill">Value ${it.value}</span>
+      <span class="pill">Effort ${it.effort}</span>
+      <span class="pill">${esc(it.quadrant)}</span>
+      <span class="chip b${it.bucket}">${BUCKET_LABEL[it.bucket]}</span>
+    </span></button>
+    <dl class="details" id="${detId}" hidden>
+      <dt>Rationale</dt><dd>${esc(it.rationale)}</dd>
+      <dt>Metric link</dt><dd>${esc(it.metric)}</dd>
+      ${extra}
+    </dl>
+  </div>`;
+}
+
+["Now", "Next", "Later"].forEach(l => {
+  document.getElementById("lane-" + l).innerHTML = items.filter(i => i.lane === l).map(cardHTML).join("");
+});
+
+document.getElementById("cutBody").innerHTML = items.filter(i => i.lane === "Cut")
+  .map(i => `<tr><td>${esc(i.id)}</td><td>${esc(i.feature)} <span class="chip b${i.bucket}">${BUCKET_LABEL[i.bucket]}</span></td><td>${esc(i.reason)}</td></tr>`).join("");
+
+// Now lane mix, computed from the data
+const now = items.filter(i => i.lane === "Now");
+const pct = b => Math.round(100 * now.filter(i => i.bucket === b).length / now.length);
+document.getElementById("mix").innerHTML =
+  `<strong>Now lane mix (70 / 20 / 10): ${pct("70")} / ${pct("20")} / ${pct("10")}</strong>` +
+  `<p>Both Now slots (${now.map(i => i.id).join(", ")}) are 70 Core, aimed at the primary metric. No explore bet scored high enough on value at low enough effort to take the second slot. The 20 Adjacent (A8) and 10 Explore (A10) bets are in Later.</p>`;
+
+document.querySelectorAll(".card-btn").forEach(btnEl => {
+  btnEl.addEventListener("click", () => {
+    const open = btnEl.getAttribute("aria-expanded") === "true";
+    btnEl.setAttribute("aria-expanded", String(!open));
+    document.getElementById(btnEl.getAttribute("aria-controls")).hidden = open;
+    btnEl.querySelector(".chevron").textContent = open ? "▸ details" : "▾ hide";
+  });
+});
+
+// Theme toggle
+const root = document.documentElement, btn = document.getElementById("themeToggle");
+function setTheme(t) {
+  root.setAttribute("data-theme", t);
+  btn.setAttribute("aria-pressed", String(t === "dark"));
+  btn.textContent = t === "dark" ? "☀️ Light theme" : "🌙 Dark theme";
+}
+setTheme(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+btn.addEventListener("click", () => setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+</script>
+</body>
+</html>
