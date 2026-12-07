@@ -20,7 +20,7 @@ This is a **template repo**. Click **Use this template → Create a new reposito
 | 5 | **Experimentation Plan** | M5 | ☑ | `05-experimentation/experimentation-plan.md` |
 | 6 | **GTM Strategy & Success Dashboard** | M6 | ☑ | `06-launch/gtm-and-dashboard.md` |
 | 6 | **Individual Insights** (reflection) | M6 | ☑ | Filled in on the Final Project Deliverables Builder |
-| ★ | **Final Project Presentation** (the deck you submit) | M6 | ☐ | Downloaded from the builder and submitted with your repo link |
+| ★ | **Final Project Presentation** (the deck you submit) | M6 | ☑ | `final-presentation.html` |
 
 ## The project in one sentence
 
