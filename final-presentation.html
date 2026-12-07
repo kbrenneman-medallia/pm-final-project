@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamLine Spotlight, Product Management Foundations Final Project</title>
+<style>
+:root{
+  --bg:#07162C;--bg2:#0b1f3d;--fg:#ffffff;--muted:rgba(255,255,255,0.72);--faint:rgba(255,255,255,0.5);
+  --line:rgba(255,255,255,0.10);--card:rgba(255,255,255,0.04);--acc:#fbbf24;
+  --font:'Saans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,color-mix(in srgb,var(--acc) 12%,transparent) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 90% 90%,rgba(168,139,250,0.08) 0%,transparent 60%)}
+a{color:var(--acc)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:rgba(255,255,255,0.08);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+h1,h2,h3{margin:0;letter-spacing:-0.01em}
+
+/* ---------- deck ---------- */
+.deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:56px 64px 88px;
+  opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .35s ease}
+.slide.before{transform:translateX(-24px)}
+.slide > *{width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
+
+/* hero */
+.slide-hero,.slide-intro,.slide-insights{justify-content:center}
+.hero{text-align:center}
+.badge{display:inline-block;font-size:12px;font-weight:900;letter-spacing:0.16em;text-transform:uppercase;color:var(--acc);
+  background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:999px;padding:7px 16px;margin-bottom:28px}
+.hero h1{font-size:clamp(48px,9vw,112px);font-weight:900;line-height:1.02;margin-bottom:24px;
+  background:linear-gradient(135deg,#ffffff 0%,var(--acc) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .who{font-size:20px;color:var(--muted);margin:0 0 34px}
+.cta{display:inline-block;background:var(--acc);color:#07162C;text-decoration:none;padding:14px 30px;border-radius:999px;font-weight:800;font-size:15px;transition:transform .15s ease,box-shadow .15s ease}
+.cta:hover{transform:translateY(-1px);box-shadow:0 8px 28px color-mix(in srgb,var(--acc) 35%,transparent)}
+
+/* intro + insights */
+.eyebrow{font-size:12px;font-weight:900;letter-spacing:0.18em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+h2.big{font-size:clamp(36px,5vw,60px);font-weight:800;line-height:1.08;margin-bottom:14px}
+.lede{color:var(--muted);font-size:18px;max-width:760px;margin:0 0 36px}
+.agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.ag-item{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);background:var(--card);
+  border:1px solid color-mix(in srgb,var(--col) 35%,transparent);border-left:4px solid var(--col);border-radius:12px;padding:16px 20px;transition:background .15s ease,transform .15s ease}
+.ag-item:hover{background:color-mix(in srgb,var(--col) 10%,transparent);transform:translateY(-1px)}
+.ag-num{font-size:11px;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:var(--col)}
+.ag-name{font-size:18px;font-weight:800}
+.in-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.in-card{background:var(--card);border:1px solid color-mix(in srgb,var(--col) 40%,transparent);border-top:4px solid var(--col);border-radius:14px;padding:24px 26px}
+.in-label{font-size:11px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;color:var(--col);margin-bottom:10px}
+.in-card p{margin:0;font-size:16px;font-weight:600;line-height:1.55}
+.credit{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px}
+
+/* module slides */
+.s-head{flex:0 0 auto;padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid color-mix(in srgb,var(--col) 30%,transparent);position:relative}
+.s-head::after{content:'';position:absolute;left:0;bottom:-1px;width:96px;height:3px;border-radius:3px;background:var(--col)}
+.m-num{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:var(--col);margin-bottom:6px}
+.part{font-size:11px;letter-spacing:0.08em;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.s-head h2{font-size:clamp(26px,3.4vw,40px);font-weight:800;line-height:1.12}
+.s-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:14px;font-size:16px;
+  column-gap:40px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--col) 50%,transparent) transparent;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);padding-bottom:28px}
+.s-body::-webkit-scrollbar{width:6px}.s-body::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--col) 45%,transparent);border-radius:6px}
+.chunk + .chunk{margin-top:26px}
+h3.sec{font-size:13px;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:var(--col);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h3.sec::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--col);flex:0 0 auto}
+h3.sub{font-size:18px;font-weight:800;margin:0 0 10px;color:var(--fg)}
+.s-body p{margin:0 0 10px;color:rgba(255,255,255,0.9)}
+.s-body ul{margin:0 0 10px;padding-left:0;list-style:none}
+.s-body li{position:relative;padding:10px 14px 10px 30px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.s-body li::before{content:'';position:absolute;left:13px;top:19px;width:6px;height:6px;border-radius:50%;background:var(--col)}
+.s-body li strong:first-child{color:#fff}
+.s-body strong{font-weight:750}
+.s-body em{color:rgba(255,255,255,0.82)}
+.s-body hr{border:0;border-top:1px dashed var(--line);margin:22px 0}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;margin:4px 0 14px;border:1px solid color-mix(in srgb,var(--col) 28%,transparent);border-radius:12px;background:var(--card)}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.45}
+.tbl.wide{font-size:13px}
+.tbl th{text-align:left;font-size:11px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:var(--col);
+  background:color-mix(in srgb,var(--col) 12%,transparent);padding:11px 14px;border-bottom:1px solid color-mix(in srgb,var(--col) 30%,transparent);vertical-align:bottom;position:sticky;top:0}
+.tbl td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top;color:rgba(255,255,255,0.9)}
+.tbl tbody tr:first-child td{border-top:0}
+.tbl tbody tr:hover td{background:rgba(255,255,255,0.03)}
+.tbl td:first-child{font-weight:700;color:#fff}
+
+/* chrome */
+.progress{position:fixed;left:0;top:0;height:3px;background:var(--acc);width:0;transition:width .35s ease;z-index:10}
+.bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;z-index:10;
+  background:linear-gradient(to top,var(--bg) 40%,transparent)}
+.bar .where{font-size:12px;color:var(--faint);letter-spacing:0.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .ctrl{display:flex;align-items:center;gap:10px}
+.bar button{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,0.05);color:var(--fg);width:38px;height:38px;border-radius:50%;
+  font-size:16px;cursor:pointer;display:grid;place-items:center;transition:background .15s ease,border-color .15s ease}
+.bar button:hover:not(:disabled){background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25)}
+.bar button:disabled{opacity:.3;cursor:default}
+.count{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:64px;text-align:center}
+.hint{font-size:11px;color:var(--faint)}
+
+@media (max-width:900px){
+  .slide{padding:36px 22px 80px}
+  .in-grid{grid-template-columns:1fr}
+  .slide-insights{justify-content:flex-start;overflow-y:auto}
+  .hint{display:none}
+}
+
+/* print: one slide per page, nothing clipped */
+@media print{
+  html,body{height:auto;overflow:visible;background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .deck{position:static}
+  .slide{position:relative;opacity:1;visibility:visible;transform:none;min-height:100vh;break-after:page;padding:40px 48px}
+  .s-body{overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .progress,.bar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main class="deck" id="deck">
+
+<section class="slide slide-hero" data-title="Title">
+  <div class="hero">
+    <span class="badge">Product Management Foundations &middot; Final Project</span>
+    <h1>StreamLine Spotlight</h1>
+    <p class="who">Keegan Brenneman</p>
+    <a class="cta" href="https://github.com/kbrenneman-medallia/pm-final-project" target="_blank" rel="noopener">View the repo →</a>
+  </div>
+</section>
+
+<section class="slide slide-intro" data-title="From problem to launch">
+  <div class="intro">
+    <div class="eyebrow">The product</div>
+    <h2 class="big">From problem to launch</h2>
+    <p class="lede">One product carried through every stage of the product development life cycle, one deliverable per module.</p>
+    <nav class="agenda"><a class="ag-item" data-chrome href="#" data-goto="Problem Hook & Value Proposition" style="--col:#34d399"><span class="ag-num">1 &middot; Module 1</span><span class="ag-name">Problem Hook & Value Proposition</span></a><a class="ag-item" data-chrome href="#" data-goto="Data-Backed Hypothesis" style="--col:#34d399"><span class="ag-num">1 &middot; Module 3</span><span class="ag-name">Data-Backed Hypothesis</span></a><a class="ag-item" data-chrome href="#" data-goto="Competitive Analysis & Journey Map" style="--col:#22d3ee"><span class="ag-num">2 &middot; Module 2</span><span class="ag-name">Competitive Analysis & Journey Map</span></a><a class="ag-item" data-chrome href="#" data-goto="Roadmap, PRD & Prototype" style="--col:#60a5fa"><span class="ag-num">3 &middot; Module 4</span><span class="ag-name">Roadmap, PRD & Prototype</span></a><a class="ag-item" data-chrome href="#" data-goto="Experimentation Plan" style="--col:#3b82f6"><span class="ag-num">4 &middot; Module 5</span><span class="ag-name">Experimentation Plan</span></a><a class="ag-item" data-chrome href="#" data-goto="GTM Launch Plan & Success Dashboard" style="--col:#818cf8"><span class="ag-num">5 &middot; Module 6</span><span class="ag-name">GTM Launch Plan & Success Dashboard</span></a></nav>
+  </div>
+</section>
+
+<section class="slide slide-mod" style="--col:#34d399" data-title="Problem Hook & Value Proposition" data-module="Problem Hook & Value Proposition">
+  <header class="s-head">
+    <div class="m-num">1 &middot; Module 1<span class="part" data-chrome>1 / 2</span></div>
+    <h2>Problem Hook & Value Proposition</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Responses</h3><ul><li><strong>Chosen path, which scenario are you committing to? (StreamLine or RouteLogic, or your own):</strong> StreamLine</li><li><strong>Strategic crisis, based on the brief, if the company does nothing for 12 months, what happens to its market position?:</strong> StreamLine will become (rightly or wrongly!) pigeonholed as an app that is more of a watchlist management tool than a watchlist curation or discovery tool or anything StreamLine might want to get into in the future</li><li><strong>Moment of misery, what is the user likely doing outside the product (Google, spreadsheets, a competitor) because your tool isn’t serving them?:</strong> they are likely conducting movie and TV show discovery outside of the tool just to HOPEFULLY bring their discoveries into StreamLine</li><li><strong>Problem hook, summarize the business risk and user pain into one urgent sentence.:</strong> We must solve losing discovery-driven viewers to other apps by addressing the gap that they have to leave StreamLine to find new movies and TV shows.</li><li><strong>Value proposition, based on the proposed initiative (Spotlight or Velocity), what is the new value and why is it urgent to launch now?:</strong> For our discerning-viewer cohort, introduce human-led recommendations for title choice and watchlist refreshes or risk becoming a point solution for part of the user flow</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#34d399" data-title="Problem Hook & Value Proposition" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">1 &middot; Module 1<span class="part" data-chrome>2 / 2</span></div>
+    <h2>Problem Hook & Value Proposition</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Cold-read your own hook</h3><ul><li><strong>Is the business risk high enough to justify a new initiative, a high-stakes threat, or a minor inconvenience?:</strong> definitely more than a minor inconvenience</li><li><strong>Is the moment of misery a systemic problem or just an edge case?:</strong> systemic problem - most folks that like movies and TV are interested in new titles and optimizing their watchlists</li><li><strong>Does the value proposition actually remove the obstacle you identified, or is it a generic feature?:</strong> it fixes it! I want fresher movies, shows and watchlists --&gt; recommend titles and adjustments to watchlists</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#34d399" data-title="Data-Backed Hypothesis" data-module="Data-Backed Hypothesis">
+  <header class="s-head">
+    <div class="m-num">1 &middot; Module 3<span class="part" data-chrome>1 / 6</span></div>
+    <h2>Data-Backed Hypothesis</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Success metrics</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Metric</th><th>Type</th><th>Target</th><th>Why it matters</th></tr></thead><tbody><tr><td>Mo. 0→1 retention, Wanderers + Casual Browsers</td><td>North-star</td><td>Close the gap from Full Library (63%) toward Spotlight cohorts (74–79%)</td><td>Ties the initiative to renewal and churn, the business outcome behind the Problem Hook</td></tr><tr><td>Median browse time before first play (session open → play)</td><td>Leading indicator</td><td>−25% vs. control (proposed)</td><td>Measures the friction directly: the scrolling that ends with no choice and a closed app</td></tr><tr><td>Browse-to-play conversion + 30-min completion</td><td>Leading indicator (quality check)</td><td>No decline; ideally both rise</td><td>Stops shorter browse time from being read as success when viewers are really giving up sooner or starting poor picks</td></tr><tr><td>Power User churn and LTV</td><td>Guardrail</td><td>Churn flat; LTV ≥ $14.20</td><td>Protects the highest-value segment, which relies on the curated mix (58%)</td></tr></tbody></table></div></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#34d399" data-title="Data-Backed Hypothesis" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">1 &middot; Module 3<span class="part" data-chrome>2 / 6</span></div>
+    <h2>Data-Backed Hypothesis</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Notes on the targets</h3><ul><li>The −25% target is a proposed starting point, not derived from a baseline. Set it once the current median browse time is pulled for each segment.</li><li>A 90-day window assumes monthly billing. If a large share of subscribers pay annually, three "renewals" won't happen in 90 days, so use Mo. 0→1 and Mo. 1→2 retention as the renewal proxy.</li><li><strong>Go:</strong> browse time falls, conversion and completion hold or rise, Mo. 1 retention improves, and the Power User guardrail holds. <strong>Pivot:</strong> browse time falls but completion drops (we're surfacing the wrong titles). <strong>Kill:</strong> no movement in browse time or retention after 90 days.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#34d399" data-title="Data-Backed Hypothesis" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">1 &middot; Module 3<span class="part" data-chrome>3 / 6</span></div>
+    <h2>Data-Backed Hypothesis</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Pre-work · Hypothesis check</h3><ul><li><strong>Role (from M2):</strong> A long-time, discerning viewer who sees watching as a deliberate evening activity, not background noise.</li><li><strong>Goal:</strong> To be reliably pointed to a small number of high-quality, unexpected movies and shows they'll actually finish and enjoy.</li><li><strong>Friction / moment of misery:</strong> The recommendation engine treats one viewing as a fixed preference. Watching one action film produces three franchise sequels (UXR-02, BUG-1091), and the algorithm feels designed to keep them scrolling, not to help them choose (UXR-10). The breaking point is UXR-04: "It became a warehouse... A competitor emails me two hand-picked films a week and I watch both." This viewer didn't leave because they ran out of content. They left because someone else's curation earned their trust.</li><li><strong>Current workaround (M2):</strong> A competitor's weekly email with two hand-picked films, recommendations from friends, and a wish for a human curator in place of the algorithm.</li><li><strong>Problem Hook (M1):</strong> We must solve losing discovery-driven watchers to other apps by addressing the gap that they have to leave StreamLine to find new programs.</li><li><strong>Value Proposition (M1):</strong> For our heavy playlist curator cohort, introduce recommendation tools for program choice and playlist refreshes or risk becoming a point solution for part of the user flow.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#34d399" data-title="Data-Backed Hypothesis" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">1 &middot; Module 3<span class="part" data-chrome>4 / 6</span></div>
+    <h2>Data-Backed Hypothesis</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Read your data snapshots</h3><ul><li><strong>Funnel vs. M2 friction:</strong> The M2 problem was finding something interesting to watch instead of scrolling endlessly. In aggregate, the funnel doesn't show adoption or success improving on any metric, even with Spotlight in use, but the data can't be split by Spotlight users vs. non-users, so the aggregate may hide the effect. More data is needed to explain the drop-off between starting a title and the 30-minute mark: content quality, autoplay/next-up, load issues, or Spotlight changing behavior.</li><li><strong>Retention vs. workaround:</strong> Yes, the patterns largely align. The persona gets picks from outside the app and uses StreamLine only to look up exact titles, so they have little reason to stay engaged early. That matches the large, worsening Mo. 0→1 drop in the Full Library cohorts (e.g., Nov: 63% at Mo. 1) and the falling search-then-play rate. Spotlight cohorts retain better (74–79% at Mo. 1), which suggests in-app curation fills the gap the persona fills elsewhere. Caveats: the heatmap covers new subscribers, not long-tenured viewers, and watching across multiple sittings and devices could shorten sessions without meaning disengagement. Check whether Spotlight retention holds up among veteran users.</li><li><strong>LTV gap and content mix:</strong> The M2 persona is closest to the Power User segment: a high-intent viewer who relies on curation (58% curated mix) but has lost trust in the app's picks. The data partly confirms this, since a curation failure would hit this group hardest, but it doesn't show their pain: Power Users have low churn and the highest LTV ($14.20). The misery in the 61% trending mix belongs to Wanderers. Wanderers and Casual Browsers are 78% of the base and show the largest churn reduction from Spotlight (22 and 14 pts), so the initiative is retargeted to them (see below).</li><li><strong>Low adoption / scheduling (42%):</strong> N/A — this prompt is for the RouteLogic track.</li><li><strong>Workflow data vs. manual process:</strong> N/A — this prompt is for the RouteLogic track.</li><li><strong>CSAT heatmap / NPS trend:</strong> Not completed.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#34d399" data-title="Data-Backed Hypothesis" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">1 &middot; Module 3<span class="part" data-chrome>5 / 6</span></div>
+    <h2>Data-Backed Hypothesis</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Step 3 · Craft your hypothesis</h3><ul><li><strong>Qualitative evidence (M2):</strong> Every step of the workaround leaves the app or depends on the viewer and the people or services around them. Getting a title back into StreamLine is unreliable (exact-title search only, BUG-1080), and the recommendation engine isn't learning (BUG-1091). For the browsing segment: "I open the app, scroll for like twenty minutes, and close it without watching anything" (UXR-01), and the number of choices made focus-group participants anxious (UXR-12).</li><li><strong>Quantitative evidence (M3):</strong> Wanderers and Casual Browsers are 78% of the base; Spotlight reduced their churn by 22 and 14 pts respectively. Wanderers' content mix is 61% trending. Full Library Mo. 1 retention is 63% (Nov) vs. 74–79% for Spotlight cohorts.</li><li><strong>Persona:</strong> Wanderers and Casual Browsers, matching the M2 secondary persona (the Overwhelmed Browser): frequent viewers who open the app without a title in mind and give up after scrolling.</li><li><strong>Problem:</strong> Wanderers and Casual Browsers can't quickly find something good to watch, so they scroll, give up, and close the app.</li><li><strong>Strategic outcome:</strong> Viewers shown good content will choose it, watch it, stay in the app and come back, rather than wasting time scanning. That shows up as lower churn and higher Mo. 1 retention.</li><li><strong>Primary success metric:</strong> Median browse time before first play.</li><li><strong>Guardrail metric:</strong> Power User churn and LTV must not decline while the focus shifts to the other two segments.</li><li><strong>Decision window:</strong> 90 days, roughly three monthly renewal cycles for viewers to judge whether the product is worth keeping.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#34d399" data-title="Data-Backed Hypothesis" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">1 &middot; Module 3<span class="part" data-chrome>6 / 6</span></div>
+    <h2>Data-Backed Hypothesis</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Open questions</h3><ul><li>Persona shift: the M1 Value Proposition targets the "heavy playlist curator cohort" (closest to Power Users). Now that the hypothesis targets Wanderers and Casual Browsers, update the Value Proposition in <code>01-product-thinking/problem-hook.md</code> to match before the final deck.</li><li>Need Spotlight vs. non-Spotlight segmentation in the funnel to attribute any change to the initiative.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#22d3ee" data-title="Competitive Analysis & Journey Map" data-module="Competitive Analysis & Journey Map">
+  <header class="s-head">
+    <div class="m-num">2 &middot; Module 2</div>
+    <h2>Competitive Analysis & Journey Map</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Responses</h3><ul><li><strong>Role, who are you solving for?:</strong> The Curation Defector: a long-time, discerning viewer who sees watching as a deliberate evening activity, not background noise.</li><li><strong>Goal, what is this user ultimately trying to achieve?:</strong> To be reliably pointed to a small number of high-quality, unexpected movies and shows they'll actually finish and enjoy.</li><li><strong>Friction, the main barrier (moment of misery) stopping them:</strong> The recommendation engine treats one viewing as a fixed preference: one action film produces three franchise sequels (UXR-02, BUG-1091), and the algorithm feels designed to keep them scrolling, not to help them choose (UXR-10).</li><li><strong>External tools the user is forced to use:</strong> A competitor's curated weekly email of hand-picked films (UXR-04) and personal recommendations from friends (UXR-10). The research doesn't name specific third-party apps or sites.</li><li><strong>The process, the 3–5 manual steps they take:</strong> (1) Ignore the in-app recommendations; (2) get picks from a friend or the competitor's email; (3) search StreamLine for the exact title; (4) save it to My List on whatever device is at hand, where it may not sync to the TV; (5) eventually cancel in favor of the service doing the curating. Steps 3–4 are inferred from bug reports.</li><li><strong>Core frustration, where the process feels most "broken":</strong> Bringing an outside pick back into StreamLine. Search only matches exact titles (BUG-1080), and saved titles don't sync across devices (BUG-1058), so the viewer does all the discovery work and StreamLine can still lose the result.</li><li><strong>The evidence, a quote or behavior from the research:</strong> "It became a warehouse. Volume went up, quality of my evenings went down. A competitor emails me two hand-picked films a week and I watch both." (UXR-04, lapsed subscriber)</li><li><strong>Journey map, a shareable link or the map file you committed:</strong> <code>future-state-journey-map.md</code> (personas and full workaround analysis: <code>personas-and-workaround.md</code>)</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="Roadmap, PRD & Prototype">
+  <header class="s-head">
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>1 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Scoring</h3><p>Quadrant rule: Value 4–5 = high; Effort 1–2 = low. Quick Win = high value, low effort · Major Project = high value, high effort · Fill-In = low value, low effort · Time Sinker = low value, high effort.</p>
+<div class="tbl-wrap"><table class="tbl wide"><thead><tr><th>ID</th><th>Feature</th><th>Value (1–5)</th><th>Effort (1–5)</th><th>Quadrant</th><th>Bucket</th><th>Lane</th><th>Rationale</th></tr></thead><tbody><tr><td>A1a</td><td>Spotlight Curated Rail v1: hand-picked home rail for Wanderers + Casual Browsers, behind a flag</td><td>5</td><td>3</td><td>Major Project</td><td>70 Core</td><td>Now</td><td>Replaces the "warehouse" scroll with a short, hand-picked list, the kind of curation that won UXR-04's trust; Power Users keep their current home (guardrail).</td></tr><tr><td>A1</td><td>Spotlight Curated Rail, full rollout: all segments and devices, weekly editorial refresh</td><td>5</td><td>4</td><td>Major Project</td><td>70 Core</td><td>Next</td><td>Scales the rail only after A1a shows browse time falling; Power Users join last, behind the guardrail.</td></tr><tr><td>A2</td><td>"Why You'll Love This" label</td><td>4</td><td>2</td><td>Quick Win</td><td>70 Core</td><td>Next</td><td>A one-line reason a title fits cuts decision paralysis (UXR-01, UXR-12), but a generic AI reason risks the very trust this persona lost (UXR-10), and there's no hover on TV; scope it carefully after A1a proves the rail.</td></tr><tr><td>A3</td><td>Hidden Gem Badge</td><td>3</td><td>1</td><td>Fill-In</td><td>70 Core</td><td>Later</td><td>Answers "no hidden gems" (UXR-02) cheaply, but a badge adds signal without shortening the search; a distraction this quarter.</td></tr><tr><td>A4</td><td>Mood-Based Entry Point</td><td>4</td><td>3</td><td>Major Project</td><td>70 Core</td><td>Later</td><td>Strong fit for Casual Browsers ("quiet Sunday", UXR-09), but it filters the Spotlight rail, so it needs the full rail (A1) and per-viewer ranking (A5a) first; Next already holds two sequenced major projects.</td></tr><tr><td>A5a</td><td>Personalized Spotlight Queue v1: rank the editors' rail and email picks per viewer</td><td>5</td><td>3</td><td>Major Project</td><td>70 Core</td><td>Next</td><td>Narrows an already short, curated list to the 2–3 titles that fit each viewer, cutting browse time further; humans still choose the titles, so it avoids the distrust of the algorithm (UXR-02, UXR-10). Ranks on A1a/A6 play and click data.</td></tr><tr><td>A5</td><td>Personalized Spotlight Queue, full: AI-generated "Your Spotlight" list per taste profile</td><td>4</td><td>5</td><td>Major Project</td><td>10 Explore</td><td>Later</td><td>The engine still doesn't learn (BUG-1091), and viewers distrust algorithmic picks (UXR-10); prove per-viewer ranking (A5a) before letting AI choose the titles.</td></tr><tr><td>A6</td><td>Spotlight Digest Email</td><td>4</td><td>2</td><td>Quick Win</td><td>20 Adjacent</td><td>Now</td><td>Copies the exact workaround that pulled UXR-04 away (a competitor's "two hand-picked films a week"), so viewers open the app with a pick already chosen; low effort because it reuses A1a's editorial picks.</td></tr><tr><td>A7</td><td>Curator Profiles</td><td>3</td><td>3</td><td>Time Sinker</td><td>10 Explore</td><td>Cut</td><td>Following curators adds another surface to browse before we know the curated rail earns trust.</td></tr><tr><td>A8</td><td>Watch Party (Spotlight)</td><td>2</td><td>5</td><td>Time Sinker</td><td>20 Adjacent</td><td>Cut</td><td>A sales request for group viewing; does nothing for a solo viewer's time to choose, and sync plus chat is very costly.</td></tr><tr><td>A9</td><td>Advanced Filter Engine</td><td>3</td><td>2</td><td>Fill-In</td><td>70 Core</td><td>Later</td><td>More knobs mostly help Power Users who already know what they want; for Wanderers, more choice is the problem (UXR-12).</td></tr><tr><td>A10</td><td>Offline Download</td><td>2</td><td>4</td><td>Time Sinker</td><td>20 Adjacent</td><td>Cut</td><td>A sales request unrelated to choosing what to watch; DRM and licensing work for no browse-time gain.</td></tr></tbody></table></div></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>2 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Now</h3><ul><li><strong>A1a · Spotlight Curated Rail v1 (Major Project, 70 Core).</strong> <strong>Ships:</strong> a hand-picked editorial rail at the top of home with 3–5 titles, refreshed weekly, for Wanderers and Casual Browsers behind a feature flag, with a holdout control; Power Users excluded. <strong>Done when:</strong> live to the test cohort by the end of Sprint 4, and the Sprint 6 readout shows median browse time vs. control with the Power User churn/LTV guardrail checked; general release in the quarterly drop if positive.</li><li><strong>A6 · Spotlight Digest Email (Quick Win, 20 Adjacent).</strong> <strong>Ships:</strong> a weekly email with 3 picks taken from the A1a editorial rail, each with a one-line editor note and a deep link straight to play, sent to Wanderers and Casual Browsers in the test cohort, with its own email holdout group so its effect can be separated from the rail's; Power Users excluded. <strong>Done when:</strong> the first send goes out by the end of Sprint 4, alongside the rail launch, and the Sprint 6 readout shows browse time for sessions that start from the email vs. the holdout, plus open-to-play rate and an early Mo. 1 retention signal.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>3 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Next</h3><ul><li><strong>A1 · Spotlight Curated Rail, full rollout (Major Project, first):</strong> all segments and devices with a weekly editorial refresh; Power Users added last, behind the guardrail.</li><li><strong>A5a · Personalized Spotlight Queue v1 (Major Project, after A1):</strong> reorder the editor-picked rail and digest titles for each viewer using A1a/A6 plays, clicks, and completions; no AI-chosen titles.</li><li><strong>A2 · "Why You'll Love This" label (Quick Win, scoping started):</strong> start with editor-written reasons on Spotlight rail titles, shown on focus on TV and on hover on web, in its own test group; switch to AI-written reasons only after a quality check.</li></ul></div><div class="chunk"><h3 class="sec">Later</h3><ul><li><strong>A5 · Personalized Spotlight Queue, full (10 Explore):</strong> each viewer gets an AI-generated "Your Spotlight" list tuned to their taste profile, built on A5a's proven ranking. <em>Source: M3 Cohort data.</em></li><li><strong>A4 · Mood-Based Entry Point:</strong> viewers pick a mood at login and see a rail that fits it. <em>Source: M2 UXR (UXR-09, "quiet Sunday").</em></li><li><strong>A3 · Hidden Gem Badge (Fill-In):</strong> high-quality, little-watched titles get noticed. <em>Source: M3 Data.</em></li><li><strong>A9 · Advanced Filter Engine (Fill-In):</strong> viewers who know what they want narrow by decade, language, or runtime. <em>Source: Engineering.</em></li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>4 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Cut List</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Feature</th><th>Reason</th></tr></thead><tbody><tr><td>A7</td><td>Curator Profiles</td><td>Time Sinker (Value 3, Effort 3): adds another place to browse before A1 proves viewers trust editorial picks. Revisit if A1a's rail beats control.</td></tr><tr><td>A8</td><td>Watch Party (Spotlight)</td><td>Time Sinker (Value 2, Effort 5): a sales request with no link to browse time or to the solo, deliberate-evening persona; real-time sync and chat would use most of a cycle.</td></tr><tr><td>A10</td><td>Offline Download</td><td>Time Sinker (Value 2, Effort 4): a sales request that doesn't help anyone choose; DRM and licensing cost with no metric gain.</td></tr></tbody></table></div></div><div class="chunk"><h3 class="sec">Now lane mix (70 / 20 / 10)</h3><p><strong>Now: 50 / 50 / 0</strong> (A1a is 70 Core; A6 is 20 Adjacent). The core slot is the rail itself; the second slot takes the rail's picks to the inbox, the channel where the competitor won this persona. The only 10% bet with Value 4+ (A5) is Effort 5, too big for the second slot. Across the whole scored backlog the mix is 58 / 25 / 17 (7 Core, 3 Adjacent, 2 Explore of 12 rows).</p></div><div class="chunk"><h3 class="sec">PRD snippets</h3><p><strong>Spotlight Curated Rail v1 (A1a)</strong> · Author: Me · Status: Draft · Target: High-Fidelity Prototype</p></div><div class="chunk"><h3 class="sec">The big picture</h3><p><strong>Vision:</strong> Open StreamLine and see a few titles a person chose for tonight, so choosing takes seconds instead of a 20-minute scroll.</p></div><div class="chunk"><h3 class="sub">Press release</h3></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>5 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Personas served</h3><ul><li><strong>The Discerning Viewer</strong> (M2 primary: UXR-04, UXR-02, UXR-10). Watching is a deliberate evening activity; they have lost trust in the algorithm and want a credible human pick. In v1 this means Discerning Viewers within the Wanderer and Casual segments, because Power Users are left out of the test to protect the guardrail.</li><li><strong>The Overwhelmed Browser</strong>: Wanderers and Casual Browsers, 78% of the base (M2 secondary: UXR-01, UXR-12, UXR-09). They open the app with no title in mind and give up after scrolling.</li></ul></div><div class="chunk"><h3 class="sub">Success metrics</h3><ul><li><strong>Primary:</strong> median browse time before first play (session open → play) falls <strong>25%</strong> vs. the holdout control, for the Wanderer and Casual Browser test cohort.</li><li><strong>Guardrail:</strong> Power User churn stays <strong>flat</strong> and their LTV stays <strong>≥ $14.20</strong> (Power Users never see the rail in v1).</li></ul></div><div class="chunk"><h3 class="sec">The details</h3></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>6 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">User stories</h3><p>1. <em>As an</em> Overwhelmed Browser who opens StreamLine with no title in mind, <em>I want</em> a few picks waiting at the top of home <em>so that</em> I can start something without scrolling.</p>
+<ul><li><strong>Acceptance:</strong> On home load the rail and all its cards are visible without scrolling. It shows 3–5 titles. Selecting a card and pressing Play logs a first-play event with time since session open.</li></ul>
+<p>2. <em>As a</em> Discerning Viewer who stopped trusting the algorithm, <em>I want</em> to see that a person chose these picks, why they chose each one, and that they aren't sequels of each other <em>so that</em> I can trust them the way I trusted the competitor's weekly email.</p>
+<ul><li><strong>Acceptance:</strong> The rail header always reads "Hand-picked by StreamLine editors." Every card shows the editor's "why" line on the rail itself, without opening the title. Every title has an editor ID. No two titles in the rail share a franchise, including after a replacement.</li></ul>
+<p>3. <em>As a</em> viewer who finished one of this week's picks, <em>I want</em> the rail to replace it with a fresh editor pick <em>so that</em> Spotlight never fills up with things I've already seen.</p>
+<ul><li><strong>Acceptance:</strong> A finished title is gone on the next home load. The next unwatched, franchise-compatible title from the editors' set fills its slot, and a notice names the new pick. A title the viewer started but didn't finish stays, marked "Continue."</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>7 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Screens to build</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Screen</th><th>UI elements</th></tr></thead><tbody><tr><td>1</td><td><strong>Entry point: Home with the Spotlight rail</strong></td><td>App bar (StreamLine wordmark, theme toggle) · Spotlight header "Spotlight · Hand-picked by StreamLine editors" + "This week's picks" · 3–5 pick cards (poster tile, title, year · genre, <strong>editor's "why" line</strong> of 90 characters or fewer; "Continue" tag if started) · "New pick added" notice when a slot is replaced · "You've seen this week's picks" end card when fewer than 3 unwatched remain · regular home rows below the fold, unchanged</td></tr><tr><td>2</td><td><strong>Feature core: Pick detail</strong></td><td>Back to home · poster tile · title, year, runtime, genre · "Hand-picked by StreamLine editors" badge · one-line synopsis (what it's about) · editor's "why" in full, marked "Why we picked it" (why it's worth watching) · primary <strong>Play</strong> button</td></tr><tr><td>3</td><td><strong>Success / confirmation: Now playing</strong></td><td>"Now playing" title · playback placeholder with progress bar · "Found in M:SS from opening the app" (the primary metric, made visible) · <strong>Mark as finished</strong> (demo stand-in for completion) · <strong>Back to home</strong></td></tr></tbody></table></div>
+<p><strong>Functional requirements</strong> (from the Must Haves)</p>
+<p>1. <strong>FR1 · Placement.</strong> The Spotlight rail is the first module on home. Its header and every card are fully visible without scrolling at a 1280×720 TV viewport and a 390×844 mobile viewport.</p>
+<p>2. <strong>FR2 · Hard cap.</strong> The rail shows at least 3 and at most 5 titles whenever the editors' set has 3 or more eligible titles. There is no "see more," expand, or horizontal infinite scroll.</p>
+<p>3. <strong>FR3 · Editor-only, labeled, explained.</strong> 100% of rail titles come from the published editor set and carry an editor ID; 0% come from the recommendation engine. The "Hand-picked by StreamLine editors" label renders every time the rail does. 100% of rail cards show a human-written "why" line of 90 characters or fewer on the card itself; a title without one is ineligible. The "why" is the editor's <strong>reason, not a synopsis</strong>: it says what makes the title worth an evening, or when and for whom it works (e.g., "Proof a thriller doesn't need explosions: all the tension lives in the silences," not "A crew attempts a heist inside a train car"). The plot goes in the synopsis on the detail screen.</p>
+<p>4. <strong>FR4 · Franchise rule.</strong> At any moment the rail holds at most 1 title per franchise ID, including after a replacement.</p>
+<p>5. <strong>FR5 · Hide finished.</strong> Any title the viewer has finished (≥ 90% watched, from server-side watch history, not device-local) is never rendered in the rail.</p>
+<p>6. <strong>FR6 · Replace on finish.</strong> When a rail title is finished, the next home load fills its slot with the next eligible title in the editors' set order (unfinished, not already shown, franchise-compatible).</p>
+<p>7. <strong>FR7 · Scheduled refresh.</strong> Editors publish a new set on a regular schedule (default weekly, 8–10 titles). On publish, the rail rebuilds from the new set, still applying FR4 and FR5.</p>
+<p>8. <strong>FR8 · Launch gate.</strong> The rail renders only for Wanderer and Casual Browser accounts in the treatment flag; Power Users and the holdout never see it. Session-open and first-play timestamps are logged for both arms.</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>8 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Smart behaviors</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Situation (If…)</th><th>Outcome (Then…)</th></tr></thead><tbody><tr><td>A viewer finishes a rail pick</td><td>On the next home load it is removed, the next eligible editor pick fills the slot, and a notice says "New pick from the editors: [title]"</td></tr><tr><td>The next pick in the set shares a franchise with a title already in the rail</td><td>Skip it and take the next eligible title; the skipped title stays in the set for later</td></tr><tr><td>A viewer starts a pick but doesn't finish it</td><td>It stays in its slot with a "Continue" tag and is not replaced</td></tr><tr><td>Fewer than 3 eligible titles remain in the set</td><td>Show the remaining 1–2 plus an end card: "You've seen this week's picks. New ones arrive Monday." Never backfill from the algorithm.</td></tr><tr><td>The editors publish a new weekly set</td><td>The rail rebuilds from the new set (unfinished titles only, franchise rule applied) on the next home load</td></tr><tr><td>A title in the set loses its license mid-week</td><td>Remove it at render and fill the slot as if it were finished</td></tr><tr><td>The account is a Power User or in the holdout</td><td>No rail; home is unchanged</td></tr><tr><td>An editor pick has no "why" line, runs over 90 characters, or only restates the plot (fails editorial review)</td><td>The title is ineligible until an editor fixes it; never truncate it mid-thought or auto-generate a replacement</td></tr><tr><td>The viewer presses Play on a rail pick</td><td>Log first play with time since session open, the primary metric</td></tr></tbody></table></div></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>9 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Technical constraints (what not to build)</h3><ul><li><strong>No external APIs.</strong> The editors' sets, catalog data, and watch history are local mock data in the prototype file.</li><li><strong>No login.</strong> The viewer's segment (Wanderer, Casual Browser, Power User) is switched with an on-screen demo control.</li><li><strong>In-memory state only</strong> (<code>useState</code> if built in React; one plain state object in the single-file HTML). No localStorage, backend, database, or analytics SDK.</li><li>No video playback, recommendation model, AI-written text, or image hosting. Posters are CSS tiles.</li></ul></div><div class="chunk"><h3 class="sec">The logistics</h3><p><strong>Features out</strong> (Won't Have, now)</p>
+<ul><li>Ordering picks per viewer → <strong>A5a</strong>, Next.</li><li>AI-written "Why You'll Love This" reasons → <strong>A2</strong>, Next; the trust risk must be tested first.</li><li>Spotlight Digest Email → <strong>A6</strong>, a separate Now item that reuses this rail's set.</li><li>Autoplay trailers on the rail (sensory overload, UXR-05).</li><li>"More like this / not for me" feedback, ratings, and Curator Profiles (A7, cut).</li><li>Save to My List from the rail, blocked by the sync bug BUG-1058.</li><li>Power Users in the test (guardrail).</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>10 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Edge cases</h3><ul><li><strong>Set runs out.</strong> The viewer finishes every pick before the next publish → show the end card; never pad with algorithm titles (that would rebuild the warehouse).</li><li><strong>Franchise collision.</strong> Every remaining eligible title collides with the rail → show fewer cards plus the end card rather than break FR4.</li><li><strong>Cross-device history gap.</strong> A title was finished on TV but the phone doesn't know yet (BUG-1058/1061 pattern) → eligibility uses server-side watch history only, never device-local state.</li><li><strong>Poster fails to load</strong> → show a solid text tile with the title; the card stays selectable.</li><li><strong>Mature content on a kids or restricted profile</strong> → titles above the profile's maturity rating are ineligible, even if editors picked them.</li><li><strong>Safety / hallucination guard.</strong> The rail can only render titles that exist in the published editor set <em>and</em> the live catalog with an editor ID. Any title without one is blocked, logged, and never shown. Every "why" line is human-written and reviewed; v1 generates no text, so no AI reason can misdescribe a title.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>11 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Decision log</h3><p>1. <strong>Hard cap at 5, no "see more," even though editors pick 8–10.</strong> The extra titles are a hidden queue that keeps the rail fresh, not a longer row. Showing them would recreate the warehouse that drove UXR-04 away.</p>
+<p>2. <strong>Editors only; no per-viewer ordering or AI in v1.</strong> The "why" is written by editors and is about the title, not the viewer. Personalization (A5a) and AI-written, taste-based reasons (A2) wait until this rail proves human curation lowers browse time. That keeps v1 inside one major-project slot and keeps the trust signal clean for the Discerning Viewer.</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>12 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Evals</h3><p>1. <strong>Time-on-task:</strong> in prototype usability sessions, median time from home load to Play on a Spotlight pick is <strong>≤ 30 seconds</strong>, against the 20-minute scroll in UXR-01, and at least 4 of 5 participants name the editor's "why" as a reason for their choice. Before each weekly publish, 100% of "why" lines pass a two-question editorial check: <em>Does it give a reason to watch?</em> and <em>Does it avoid retelling the plot?</em> In production, median browse time before first play falls <strong>25%</strong> vs. control.</p>
+<p>2. <strong>Rule accuracy:</strong> across 1,000 simulated home renders with random watch histories, <strong>100%</strong> show zero finished titles, at most 1 title per franchise, 3–5 titles (or the end card), and only titles with an editor ID and a "why" line of 90 characters or fewer.</p>
+<p>3. <strong>Safety triggers:</strong> <strong>0</strong> Power User or holdout sessions see the rail, and <strong>0</strong> titles from outside the editor set render. Any occurrence pages the team and turns the flag off. If Power User churn rises or their LTV drops below $14.20, rollout stops.</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#60a5fa" data-title="Roadmap, PRD & Prototype" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">3 &middot; Module 4<span class="part" data-chrome>13 / 13</span></div>
+    <h2>Roadmap, PRD & Prototype</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Wireframes / prototype</h3><p><strong>Prototype:</strong> <a href="04-roadmap/prototype.html" target="_blank" rel="noopener"><code>04-roadmap/prototype.html</code></a>, a single-file clickable prototype. It shows the full A1a flow: open home, pick from 3–5 hand-picked titles with no scroll, each card showing the editor's one-line "why", press Play, see the browse time, then mark the title finished to watch the rail replace it (finished titles hidden, one title per franchise, Power Users see no rail).</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#3b82f6" data-title="Experimentation Plan" data-module="Experimentation Plan">
+  <header class="s-head">
+    <div class="m-num">4 &middot; Module 5<span class="part" data-chrome>1 / 6</span></div>
+    <h2>Experimentation Plan</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Overview</h3><p>A 50/50 A/B test of <strong>A1a · Spotlight Curated Rail v1</strong> for Wanderers and Casual Browsers (78% of the base). Treatment accounts see a rail of 3–5 titles hand-picked by StreamLine editors, first on home, refreshed weekly. Control accounts see today's home. Power Users are excluded from both arms. The test runs for 56 days after a 2-week logging pre-period. It ships only if search time falls by the target amount without hurting retention, watch time or 30-minute play completion in the treated segments.</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#3b82f6" data-title="Experimentation Plan" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">4 &middot; Module 5<span class="part" data-chrome>2 / 6</span></div>
+    <h2>Experimentation Plan</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">What you're testing</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Element</th><th>Detail</th></tr></thead><tbody><tr><td>Hypothesis under test</td><td>A hand-picked editorial rail of 3–5 titles, first on home, will cut the time Wanderers and Casual Browsers spend searching for something to watch, so more of them start and finish a title, stay in the app and come back.</td></tr><tr><td>Experiment design (A/B, etc.)</td><td>A/B test behind a feature flag, randomized by account, 50/50 split. Treatment: the Spotlight rail, tested as one package (placement, 3–5 cap, editor "why" lines, franchise rule, hide-finished, weekly refresh). Control: today's home and recommendations, same eligibility filter. Power Users excluded from both arms. 2-week pre-period to log per-account baselines, then 56 days (8 weekly refresh cycles). Sample: 7,550 accounts per arm, to be recomputed from the pre-period baseline (see Sample size).</td></tr><tr><td>Primary metric</td><td>Share of accounts whose search time (session open → first non-resume play) falls ≥ 25% vs. their own pre-period. Target: +2 pts, treatment vs. control. Accounts need ≥ 4 sessions in each period. Also reported: the continuous search time, analyzed with CUPED.</td></tr><tr><td>Guardrail metric</td><td>In the treated segments (Wanderers + Casual Browsers): 28-day churn not up > 0.5 pt, watch minutes per user not down > 2%, 30-minute play completion not down > 1 pt, home load p95 not up > 200 ms. Power User churn and LTV ($14.20) are protected by keeping Power Users out of general release, not by an in-test guardrail, because they never see the treatment.</td></tr><tr><td>Decision rule (ship / kill / pivot)</td><td><strong>Ship</strong> to Wanderers + Casual Browsers in the quarterly drop if, at day 56: the primary metric is ≥ +2.0 pts with the 95% CI lower bound > 0; no guardrail breaches; the weeks 7–8 effect is ≥ 50% of the full-period effect; and editors published ≥ 8 eligible titles every week. <strong>Pivot</strong> (one redesign, then re-test) if the effect is positive but the CI includes 0, or the late-weeks effect fades. <strong>Kill</strong> if the CI upper bound is < +1 pt or any guardrail breaches. Power Users stay excluded at general release regardless of outcome.</td></tr></tbody></table></div></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#3b82f6" data-title="Experimentation Plan" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">4 &middot; Module 5<span class="part" data-chrome>3 / 6</span></div>
+    <h2>Experimentation Plan</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Variant vs. control</h3><ul><li><strong>Treatment:</strong> Home with the Spotlight rail as the first module (FR1–FR8 in <code>04-roadmap/prd-and-prototype.md</code>). The rail is tested as a package. A win validates the rail, not editorial curation on its own. Separating the two would need a third arm with an algorithm-filled rail in the same UI.</li><li><strong>Control:</strong> Today's home and recommendations, with no rail. Same eligibility (Wanderer or Casual Browser, not a Power User).</li><li><strong>Held constant:</strong> the watching experience, "next up," and genre, cast and other browsing. The rail does push existing home rows below the fold. That is part of the treatment, so plays from non-rail rows are tracked to catch cannibalization.</li></ul></div><div class="chunk"><h3 class="sec">Test build requirements</h3><ul><li><strong>Hide the counter:</strong> log "Found in M:SS from opening the app" but don't show it. On screen, it would change the playback experience and prime users to pick faster.</li><li><strong>Remove the stand-in:</strong> take the "Mark as finished" demo control out of the test build. Completion comes only from server-side watch history (≥ 90%).</li><li><strong>Exclude resumes:</strong> leave them out of search time in both arms, so rail cards tagged "Continue" don't count as instant finds.</li><li><strong>Tag plays by source:</strong> instrument rail impression → card tap → play with a source attribute. That fixes the funnel gap where Spotlight users can't be separated from non-users.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#3b82f6" data-title="Experimentation Plan" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">4 &middot; Module 5<span class="part" data-chrome>4 / 6</span></div>
+    <h2>Experimentation Plan</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Sample size and duration</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Control share of accounts meeting the 25% cut</th><th>Accounts per arm for +2 pts (80% power, α = .05)</th></tr></thead><tbody><tr><td>25%</td><td>~7,350</td></tr><tr><td>30%</td><td>~8,200</td></tr><tr><td>40%</td><td>~9,400</td></tr><tr><td>50%</td><td>~9,800</td></tr></tbody></table></div>
+<ul><li><strong>When 7,550 is enough:</strong> it covers +2 pts only if the control share is ≤ ~26%. Regression to the mean could push the control share to 30–40%. In that case, raise the sample to ~9,500 per arm, or make the continuous search time the primary metric, which with CUPED needs fewer accounts.</li><li><strong>Traffic needed:</strong> ~15,100+ eligible accounts with pre-period data, enrolled within the window.</li><li><strong>Analysis rules:</strong> analyze every assigned account (intent-to-treat), not just Spotlight users. Fix each account's persona at the moment it's randomized. No interim significance calls.</li><li><strong>Window:</strong> 56 days covers 8 refresh cycles and a full 28-day churn window. It is shorter than the 90-day decision window in <code>03-analytics/hypothesis-and-metrics.md</code>. The Mo. 0→1 and Mo. 1→2 retention read stays at 90 days.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#3b82f6" data-title="Experimentation Plan" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">4 &middot; Module 5<span class="part" data-chrome>5 / 6</span></div>
+    <h2>Experimentation Plan</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Pressure test (Module 5 lab)</h3><p>1. <strong>One change, or a bundle?</strong> A bundle. It's acceptable as one treatment if declared. Attribution breakers that were removed: the on-screen "Found in M:SS" counter and the "Mark as finished" stand-in. Rail placement is declared part of the treatment.</p>
+<p>2. <strong>Does the primary metric capture the moment of misery?</strong> Partly. It measures time spent searching, but a fast pick abandoned at minute 6 still counts. 30-minute play completion is a hard guardrail to cover that gap.</p>
+<p>3. <strong>Primary metric vs. guardrail?</strong> They're distinct. The original Power User guardrail can't move, because Power Users never see the rail. It is replaced with guardrails on the treated segments plus a release-scope rule for Power Users.</p>
+<p>4. <strong>Is the sample realistic?</strong> It's borderline. 7,550 per arm works only if the control share is ≤ ~26%. Confirm it from the pre-period before launch.</p>
+<p>5. <strong>Is the decision rule holdable?</strong> The original "general release if positive" wasn't. It's rewritten above with thresholds, confidence bounds and named outcomes.</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#3b82f6" data-title="Experimentation Plan" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">4 &middot; Module 5<span class="part" data-chrome>6 / 6</span></div>
+    <h2>Experimentation Plan</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Open before launch</h3><ul><li>Run the 2-week pre-period. Record the baseline control share and recompute the sample size.</li><li>Fill in the readout owner and approver for the decision rule.</li><li>Readout timing: 56 days after enrollment closes lands after Sprint 6. Move the readout to Sprint 8 or launch earlier.</li><li>The investigation into why plays drop off between start and 30 minutes (content quality, autoplay/next-up, load issues) is separate from this test.</li></ul></div><div class="chunk"><h3 class="sec">Findings & decision <em>(after running it)</em></h3><p>Not run yet. Record results against the decision rule above after the day-56 readout.</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="GTM Launch Plan & Success Dashboard">
+  <header class="s-head">
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>1 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Go-to-market summary</h3><p><strong>Spotlight Curated Rail</strong> gives subscribers a short list of titles hand-picked by StreamLine editors, so they spend the evening watching, not scrolling. The launch is a <strong>56-day early-access beta (Tier M)</strong> for Wanderers and Casual Browsers who browse in the evening and give up without watching. The beta uses <strong>owned and in-product channels only</strong>: the rail itself, a first-run explainer, and a weekly picks email that deep-links straight to the rail. Earned reach (shareable "This week's Spotlight" cards, Letterboxd/Reddit seeding, an in-product feedback loop) is <strong>seeded and owned, not hoped for</strong>. There is <strong>no paid media</strong>. If the beta clears its exit criteria, it graduates to a <strong>Tier L, all-segment GA</strong> at week 10. Positioning: <em>human curation at mainstream-catalog scale. Picked by people, with a reason, refreshed every Monday.</em></p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>2 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Success dashboard</h3><p>All results are <strong>treatment vs. an 80/20 holdout</strong>, which is mandatory because the beta runs over the holidays, when everyone's viewing goes up.</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>KPI</th><th>Baseline</th><th>Target</th><th>Measurement window</th></tr></thead><tbody><tr><td><strong>Median browse time before first play</strong> (session open → first play ≥10 min), evening sessions <em>(primary)</em></td><td>Pull pre-launch, per segment</td><td><strong>−25%</strong> vs. holdout</td><td>Read at weeks 2, 5, 8</td></tr><tr><td>Evening sessions with a real watch (% of 6–11pm sessions with ≥1 title played ≥10 min)</td><td>Pull pre-launch</td><td><strong>+8 pts</strong> vs. holdout</td><td>Weekly, weeks 1–8</td></tr><tr><td>Rail completion rate (films ≥70% watched; series → episode 2 started)</td><td>Catalog average (pull)</td><td><strong>≥ catalog avg + 10 pts</strong></td><td>Weekly, weeks 1–8</td></tr><tr><td>Rail impression → play rate <em>(early warning)</em></td><td>n/a (new surface)</td><td><strong>≥5% by week 2</strong></td><td>Weeks 1–2, then weekly</td></tr><tr><td>Mo. 0→1 retention, Wanderers + Casual Browsers <em>(north star)</em></td><td>63% (Full Library, Nov)</td><td>Close toward Spotlight cohorts' 74–79%</td><td>Day 30 and day 90</td></tr><tr><td><strong>Guardrail:</strong> Power User churn and LTV</td><td>LTV $14.20</td><td>Churn flat; LTV <strong>≥ $14.20</strong></td><td>Monthly through day 90</td></tr><tr><td><strong>Guardrail:</strong> total weekly watch minutes per user</td><td>Pull pre-launch</td><td><strong>Not below</strong> holdout</td><td>Weekly</td></tr></tbody></table></div></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>3 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Goal → audience</h3><ul><li><strong>Goal:</strong> engagement among people who already subscribe but don't get value from it. They browse and don't watch. The business case is <strong>retention</strong>, not acquisition.</li><li><strong>Targetable cohort (behavioral):</strong> Wanderer and Casual Browser subscribers with <strong>≥6 months tenure</strong> who opened the app <strong>≥3 evenings/week (6–11pm local)</strong> in the last 30 days, where <strong>≥40% of those sessions ended with no title played ≥10 minutes</strong>. Cohort size: <strong>[N]</strong>, split randomly <strong>80/20 treatment/holdout</strong>. Power Users are excluded (PRD FR8).</li><li><strong>Mindset overlay (for messaging, not targeting):</strong> the Discerning Viewer. Watching is a deliberate evening activity, and they have lost trust in the algorithm (UXR-04, UXR-10).</li><li><em>Thresholds are starting points. Calibrate them against baseline before launch, but commit to a number.</em></li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>4 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Launch tier</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phase</th><th>Tier</th><th>Reach</th><th>Spend</th></tr></thead><tbody><tr><td>Beta, weeks 0–8</td><td><strong>M</strong></td><td>Targeted cohort, owned + in-product</td><td>$0 paid media</td></tr><tr><td>GA, decision at week 10</td><td><strong>L</strong></td><td>All segments and devices (Power Users last, behind the guardrail)</td><td>Set in the GA decision memo</td></tr></tbody></table></div>
+<ul><li><strong>Why not L now:</strong> a closed, targeted beta with one owned channel and no paid spend is a Tier M motion. Tier L is earned by the beta results.</li><li><strong>Revenue logic:</strong> a <strong>[X]-pt reduction in churn</strong> among treated users vs. holdout ≈ <strong>$[Y]/yr</strong> at GA scale, against curator cost of <strong>$[Z]/yr</strong>. Human curation has a marginal cost that algorithms don't, so GA needs a curator staffing model.</li><li><strong>Differentiation claim:</strong> true against Netflix and Disney+, not against MUBI or the Criterion Channel. Claim <em>"human curation at mainstream-catalog scale,"</em> not <em>"nobody has solved curation."</em></li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>5 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Channels</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Channel</th><th>Type</th><th>Why it reaches this audience</th><th>Activity</th><th>Owner</th></tr></thead><tbody><tr><td><strong>In-product rail + first-run explainer</strong></td><td>Owned</td><td>They're already in the app at 8pm, browsing</td><td>Rail pinned first on home; an explainer card on first view (how it's picked, refresh cadence, 👍/👎); a "New this week" badge on Mondays</td><td>PM + Design</td></tr><tr><td><strong>Weekly picks email</strong></td><td>Owned</td><td>Reaches existing subscribers outside the app, before the evening</td><td>3 picks, each with the editor's "why." Deep-links to the rail <strong>on the user's most-used device</strong> (usually the TV). Sent at 4–6pm local. Has its own email holdout (A6).</td><td>Marketing</td></tr><tr><td><strong>Shareable picks + community seeding</strong></td><td>Earned (seeded)</td><td>This audience talks about what it watches on Letterboxd, Reddit, and in group chats, not in branded hashtags</td><td>A "This week's Spotlight" share card with editor bylines. Monitor and seed Letterboxd/Reddit. Target: <strong>[N] organic mentions</strong> by week 8.</td><td>Social/community manager</td></tr><tr><td><strong>Feedback loop</strong> (replaces "user reviews")</td><td>Earned (collected)</td><td>App store reviews are low-volume and about the app as a whole. In-product feedback reaches beta users.</td><td>👍/👎 per pick, plus a one-question pulse at week 5. Quotes gathered with consent for GA.</td><td>PM + Research</td></tr></tbody></table></div>
+<ul><li><strong>Week 5 "tell your friends":</strong> share <strong>individual picks</strong>, not access. Inviting non-subscribers is acquisition, and subscribers outside the cohort can't get access anyway.</li></ul></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>6 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Owners, enablement & gaps</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Activity</th><th>Owner</th><th>Due</th></tr></thead><tbody><tr><td>Plan, post-launch metrics, GA decision memo</td><td><strong>PM</strong></td><td>Ongoing; memo by week 10</td></tr><tr><td>Curation: weekly set of 8–10, "why" lines, editorial check</td><td><strong>Editorial lead [name]</strong></td><td>2 sets banked by week −2</td></tr><tr><td>Emails: week 0 (first picks), week 5 (pulse + share), week 8 (transition)</td><td><strong>Marketing / account team</strong></td><td>Drafts by week −2</td></tr><tr><td>In-product placement, explainer, share card</td><td><strong>PM + Design</strong></td><td>Week −2</td></tr><tr><td>Support FAQ + macros</td><td><strong>CX lead [name]</strong></td><td>Week −2</td></tr><tr><td>Social / community monitoring</td><td><strong>Community manager [name]</strong></td><td>Week 0 onward</td></tr><tr><td>Instrumentation, holdout, dashboard</td><td><strong>Data/analytics [name]</strong></td><td>QA'd by week −2</td></tr><tr><td>Review of the "hand-picked by editors" claim</td><td><strong>Legal / brand [name]</strong></td><td>Week −3</td></tr></tbody></table></div></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>7 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Enablement: the answers, not just the topics</h3><ul><li><strong>Who picks:</strong> a team of <strong>[N] StreamLine editors</strong> chooses every title. No algorithm picks or ranks them (FR3).</li><li><strong>How the list is built:</strong> each week editors publish <strong>8–10 titles</strong>. The rail shows <strong>3–5</strong> at a time, with at most one per franchise and nothing you've already finished. When you finish a pick, the next one takes its place.</li><li><strong>Why a title is there:</strong> every card carries the editor's <strong>"why,"</strong> a reason to watch (90 characters or fewer), not a plot summary.</li><li><strong>Cadence:</strong> a <strong>new set every Monday</strong>. If you've seen them all, the end card says so, and the gap is never filled by the algorithm.</li><li><strong>When a pick misses:</strong> <em>"Picks are made by people, so not every one will land. Tap 👎 and the editors will see it."</em> Present this as a strength, not a disclaimer.</li></ul>
+<p><strong>Budget:</strong> $0 paid media. Budget is needed for curator hours ($[Z] for the beta), design time for the share card, and analytics time.</p>
+<p><strong>End of beta:</strong> treated users <strong>keep the rail through day 90</strong> (the M3 retention window) and GA. Taking it away at week 8 would remove the feature from the most engaged users and break the retention read.</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>8 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sub">Timeline</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Week</th><th>Milestone</th></tr></thead><tbody><tr><td>−3</td><td>Legal/brand claim review</td></tr><tr><td>−2</td><td>Curators staffed, 2 sets banked; FAQ, emails, explainer, share card ready; instrumentation and holdout QA'd</td></tr><tr><td>0</td><td>Early access opens. Rail on for treatment; email #1 with the first 3 picks.</td></tr><tr><td>2</td><td>Early-warning read → go / adjust / pause</td></tr><tr><td>5</td><td>Email #2 (pulse + share a pick); mid-beta read</td></tr><tr><td>8</td><td>Email #3 (what happens next); final beta read</td></tr><tr><td>10</td><td>GA decision memo</td></tr><tr><td>13 (day 90)</td><td>Retention read: Mo. 0→1 and guardrail</td></tr></tbody></table></div></div><div class="chunk"><h3 class="sec">Early-warning diagnostic</h3><p>Read at weeks 2 and 5. The PM owns the action.</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Browse time ↓</th><th>Watch time ↑</th><th>What it means</th><th>Action</th></tr></thead><tbody><tr><td>✅</td><td>✅</td><td>Working</td><td>Hold course</td></tr><tr><td>✅</td><td>❌</td><td>Viewers start picks, then abandon them: <strong>the picks miss</strong></td><td>Check rail completion and 👎 rate; retune selection criteria at the next Monday set</td></tr><tr><td>❌</td><td>✅</td><td>The lift isn't coming from the rail (holidays, a big release)</td><td>If rail share of starts is below <strong>15%</strong>, test placement and visibility</td></tr><tr><td>❌</td><td>❌</td><td>The rail isn't seen or isn't trusted</td><td>If impression→play is below <strong>5%</strong> at week 2, fix placement and explainer; if still below at week 5, <strong>pause</strong></td></tr></tbody></table></div>
+<p><strong>Stop rule:</strong> if Power User churn rises or their LTV drops below $14.20, or any Power User/holdout session sees the rail, turn the flag off (PRD safety triggers).</p></div></div>
+</section>
+
+<section class="slide slide-mod" style="--col:#818cf8" data-title="GTM Launch Plan & Success Dashboard" data-module="">
+  <header class="s-head" data-chrome>
+    <div class="m-num">5 &middot; Module 6<span class="part" data-chrome>9 / 9</span></div>
+    <h2>GTM Launch Plan & Success Dashboard</h2>
+  </header>
+  <div class="s-body"><div class="chunk"><h3 class="sec">Open items before sign-off</h3><ul><li>Fill in the bracketed values: cohort size, curator headcount and cost, churn-to-revenue estimate, named owners.</li><li>Pull baselines for browse time, evening watch sessions, and completion.</li><li>The M1 Value Proposition still targets the "heavy playlist curator cohort." Update it to Wanderers + Casual Browsers before the final deck (carried over from M3).</li></ul></div></div>
+</section>
+
+<section class="slide slide-insights" data-title="Individual Insights">
+  <div class="insights">
+    <div class="eyebrow">Module 6</div>
+    <h2 class="big">Individual Insights</h2>
+    <p class="lede">Where the work was hardest, the moment my thinking changed, and what I learned.</p>
+    <div class="in-grid"><div class="in-card" style="--col:#22d3ee"><div class="in-label">Friction points</div><p>The principles that this workshop taught us are incredibly useful, but applying them to this scenario was hard given my lack of experience with B2C products and generally with the rigor of such a data driven approach. I was also a bit curt with some of my responses which didn't lend itself to useful output. Lastly, there weren't enough feedback mechanisms along the way; a problem early on compounded across each module. So while I think I ultimately understand how we should be operating, my example project might not (read: almost assuredly does not) demonstrate it.</p></div><div class="in-card" style="--col:#a78bfa"><div class="in-label">Aha moment</div><p>The product spidey sense is invaluable but it doesn't replace metrics and hypotheses and the general scientific methodology that product development should include.</p></div><div class="in-card" style="--col:#fbbf24"><div class="in-label">Key learnings</div><p>Metrics and hypotheses come first. You can have the best intuition in the world, but backing into useful metrics is a surefire way to sabotage the product and its success. There's also just so so much an AI can help with and augment.</p></div></div>
+    <footer class="credit">Keegan Brenneman &middot; Product Management Foundations &middot; Final Project</footer>
+  </div>
+</section>
+</main>
+<div class="bar" data-chrome>
+  <div class="where" id="where"></div>
+  <div class="ctrl">
+    <span class="hint">← → to navigate</span>
+    <button id="prev" aria-label="Previous slide">&#8592;</button>
+    <span class="count" id="count"></span>
+    <button id="next" aria-label="Next slide">&#8594;</button>
+  </div>
+</div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0, n=slides.length;
+  var $=function(id){return document.getElementById(id)};
+  function show(k,push){
+    k=Math.max(0,Math.min(n-1,k)); i=k;
+    slides.forEach(function(s,j){s.classList.toggle('active',j===k);s.classList.toggle('before',j<k);s.setAttribute('aria-hidden',j!==k)});
+    $('count').textContent=(k+1)+' / '+n;
+    $('where').textContent=slides[k].getAttribute('data-title');
+    $('progress').style.width=((k+1)/n*100)+'%';
+    $('prev').disabled=k===0; $('next').disabled=k===n-1;
+    var b=slides[k].querySelector('.s-body'); if(b) b.scrollTop=0;
+    if(push!==false) history.replaceState(null,'','#'+(k+1));
+  }
+  $('prev').onclick=function(){show(i-1)};
+  $('next').onclick=function(){show(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    if(['ArrowRight','PageDown'].indexOf(e.key)>-1){e.preventDefault();show(i+1)}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();show(i-1)}
+    else if(e.key==='Home'){e.preventDefault();show(0)}
+    else if(e.key==='End'){e.preventDefault();show(n-1)}
+  });
+  [].forEach.call(document.querySelectorAll('[data-goto]'),function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var name=a.getAttribute('data-goto');
+      for(var j=0;j<n;j++){if(slides[j].getAttribute('data-module')===name){show(j);return}}
+    });
+  });
+  var x0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(Math.abs(dx)>60) show(i+(dx<0?1:-1));
+  });
+  window.addEventListener('hashchange',function(){var k=parseInt(location.hash.slice(1),10);if(k) show(k-1,false)});
+  show((parseInt(location.hash.slice(1),10)||1)-1,false);
+})();
+</script>
+</body>
+</html>
